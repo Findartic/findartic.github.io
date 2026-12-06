@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" id="root">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="author" content="Findart">
+<title>機藝共振 Mech·Art Resonance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a lecture companion, calm and exact, in the family of the earlier 降維知識圖譜 pages.
+   IDEA: two departments as two tuning forks; the courses, words and people between them resonate.
+   PICTURE: the live network itself, Mechanical Engineering pinned left, Fine Arts pinned right.
+   COLOUR and TYPE: graphite night ground, steel blue (engineering) against vermilion (art), brass for the core; Noto Serif TC titles, Noto Sans TC text.
+   LAYOUT: header band, sidebar of explanations at left, graph at right; stacks graph-first below 860px. */
+:root{color-scheme:dark;--bg:#0e1014;--bg2:#171b24;--panel:rgba(255,255,255,.045);--line:rgba(255,255,255,.11);--ink:#e9eaf2;--sub:#9da3b8;--brass:#e8c46a;--steel:#7fa7d9;--verm:#ea7d68}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{font:15px/1.6 'Noto Sans TC','Segoe UI',Arial,sans-serif;background:radial-gradient(ellipse at 50% -20%,var(--bg2),var(--bg) 62%);color:var(--ink);display:flex;flex-direction:column;overflow-x:clip}
+header{position:relative;padding:20px max(3vw,16px) 14px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,rgba(127,167,217,.10),rgba(232,196,106,.06) 50%,rgba(234,125,104,.10))}
+h1{font-family:'Noto Serif TC',serif;font-weight:900;font-size:clamp(24px,3.2vw,36px);line-height:1.1;margin:0;letter-spacing:.03em;text-wrap:balance}
+h1 .a{color:var(--steel)}h1 .b{color:var(--brass)}h1 .c{color:var(--verm)}
+.subtitle{font-family:'Noto Serif TC',serif;font-weight:600;font-size:16px;margin:6px 0 2px}
+.tag{font-size:13px;color:var(--sub);margin:0}
+.by{color:var(--brass);font-weight:700}
+.top{position:absolute;top:16px;right:max(3vw,16px);display:flex;gap:8px}
+.lb{font:inherit;font-size:13px;color:var(--sub);background:transparent;border:1px solid var(--line);padding:8px 14px;border-radius:999px;cursor:pointer;min-height:36px}
+.lb:hover,.lb:focus-visible{color:var(--brass);border-color:var(--brass);outline:none}
+.lb.on{background:var(--brass);color:#14161c;border-color:var(--brass);font-weight:700}
+.layout{flex:1 1 auto;display:flex;min-height:0}
+aside{width:400px;flex:0 0 400px;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px;border-right:1px solid var(--line)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.panel h2{font-family:'Noto Serif TC',serif;font-size:19px;line-height:1.3;margin:0 0 6px;color:var(--brass)}
+.panel h3{font-size:13px;margin:0 0 8px;color:var(--sub);font-weight:500}
+.panel p{margin:0 0 10px}
+.sub{color:var(--sub);font-size:13px;margin-top:-2px}
+.chip{display:inline-block;font-size:13px;border:1px solid;border-radius:999px;padding:1px 10px;margin-bottom:8px}
+.src{font-size:13px;color:var(--sub);border-top:1px dashed var(--line);padding-top:8px;margin-top:8px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:8px 0}
+.pair div{border-left:3px solid;padding:4px 10px;border-radius:0 8px 8px 0;background:rgba(255,255,255,.03)}
+.pair .m{border-color:var(--steel)}.pair .f{border-color:var(--verm)}
+.pair b{display:block;font-size:13px;color:var(--sub);font-weight:500}
+.links{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.links button{font:inherit;font-size:13px;color:var(--ink);background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:8px;padding:5px 9px;cursor:pointer}
+.links button:hover,.links button:focus-visible{border-color:var(--brass);outline:none}
+.back{font-size:13px;color:var(--sub);cursor:pointer;margin-bottom:8px;display:none;background:none;border:0;padding:0;font-family:inherit}
+.back:hover{color:var(--brass)}
+.legend{display:flex;flex-direction:column;gap:4px}
+.legend button{display:flex;align-items:center;gap:10px;font:inherit;font-size:14px;color:var(--ink);background:none;border:0;padding:6px 4px;cursor:pointer;text-align:start;border-radius:6px}
+.legend button:hover,.legend button:focus-visible{background:rgba(255,255,255,.05);outline:none}
+.legend button.off{opacity:.55}
+.legend button.off .dot{background:transparent!important;outline:2px solid currentColor;outline-offset:-2px}
+#net{cursor:grab}#net.panning{cursor:grabbing}
+.dot{width:12px;height:12px;border-radius:3px;flex:0 0 12px}
+.legend .n{margin-inline-start:auto;color:var(--sub);font-size:13px}
+.flow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.flow button{font:inherit;font-size:13px;color:var(--ink);background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:8px;padding:8px;cursor:pointer;text-align:start;min-height:40px}
+.flow button:hover,.flow button:focus-visible{border-color:var(--brass);color:var(--brass);outline:none}
+.flow i{font-style:normal;color:var(--brass);font-weight:700;margin-inline-end:6px}
+input[type=search]{width:100%;font:inherit;font-size:16px;color:var(--ink);background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:8px;padding:9px 12px}
+input[type=search]:focus{outline:2px solid var(--brass);outline-offset:1px}
+main{flex:1 1 auto;position:relative;display:flex;flex-direction:column;min-height:0}
+#net{flex:1 1 auto;min-height:420px}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--sub);pointer-events:none}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:8px 14px;border-top:1px solid var(--line);font-size:13px;color:var(--sub)}
+.ctl button{font:inherit;font-size:13px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:999px;padding:7px 16px;cursor:pointer}
+.ctl button:hover,.ctl button:focus-visible{border-color:var(--brass);color:var(--brass);outline:none}
+.poles{display:flex;gap:14px;flex-wrap:wrap}
+.poles span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:2px;margin-inline-end:6px;vertical-align:-1px;background:var(--c)}
+footer{font-size:13px;color:var(--sub);padding:10px max(3vw,16px) 14px;border-top:1px solid var(--line);line-height:1.7}
+footer b{color:var(--ink)}
+div.vis-tooltip{font-family:'Noto Sans TC',sans-serif!important;font-size:13px!important;background:#20242e!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-radius:8px!important;padding:6px 10px!important;max-width:280px;white-space:normal!important}
+@media (max-width:860px){
+  .layout{flex-direction:column}
+  aside{width:auto;flex:none;border-right:0;border-top:1px solid var(--line);order:2;overflow:visible}
+  main{order:1;min-height:68vh}
+  body{height:auto}
+  .top{position:static;margin-top:10px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <button class="lb" data-lang="zh" type="button">中文</button>
+    <button class="lb" data-lang="en" type="button">English</button>
+  </div>
+  <h1 id="t-title"><span class="a">機</span><span class="b">藝</span><span class="c">共振</span></h1>
+  <div class="subtitle" id="t-sub">機械系 × 美術系課程交集知識圖譜</div>
+  <p class="tag" id="t-tag">當可量化的物理法則與可感知的美感直覺，以同一個頻率振動 · 作者 <span class="by">Findart</span></p>
+</header>
+
+<div class="layout">
+  <aside>
+    <div class="panel" id="info">
+      <button class="back" id="back" type="button"></button>
+      <div id="info-c"></div>
+    </div>
+    <div class="panel">
+      <h3 id="t-search"></h3>
+      <input type="search" id="q" autocomplete="off">
+    </div>
+    <div class="panel">
+      <h3 id="t-flow"></h3>
+      <div class="flow" id="flow"></div>
+    </div>
+    <div class="panel">
+      <h3 id="t-legend"></h3>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="panel">
+      <h3 id="t-how"></h3>
+      <p id="howto" style="font-size:14px;margin:0"></p>
+    </div>
+  </aside>
+  <main>
+    <div id="load">Loading graph…</div>
+    <div id="net"></div>
+    <div class="ctl">
+      <div class="poles"><span style="--c:var(--steel)" id="t-me"></span><span style="--c:var(--verm)" id="t-fa"></span></div>
+      <button id="reset" type="button"></button>
+    </div>
+  </main>
+</div>
+
+<footer id="foot"></footer>
+
+<!-- vis-network 9.1.9: a local copy beside this file (offline lecture use) is tried first, then the CDN -->
+<script src="vis-network.min.js"></script>
+<script>if(!window.vis)document.write('<script src="https://unpkg.com/vis-network@9.1.9/standalone/umd/vis-network.min.js"><\/script>')</script>
+<script>
+{
+const GROUPS = {
+  core:     {c:'#e8c46a', en:'Core · two departments & two outcomes', zh:'核心 · 兩系與兩種匯流成果'},
+  course:   {c:'#6cb2f5', en:'Curriculum intersections', zh:'兩系課程交集'},
+  keyword:  {c:'#5fe0d3', en:'Shared keywords', zh:'跨界共同關鍵字'},
+  theory:   {c:'#b48af0', en:'Aesthetic & art theory on machines', zh:'與機械相關的美學／藝術理論'},
+  creator:  {c:'#f5a25f', en:'Creators & works joining machine and art', zh:'結合機械與藝術的創作者與代表作'},
+  painter:  {c:'#f0869a', en:'Artists & painters trained in engineering', zh:'具機械工程學習背景的畫家與藝術家'},
+  engineer: {c:'#a6d36a', en:'Engineers with an art background', zh:'具有藝術背景的工程師'}
+};
+const POLE = {me:'#7fa7d9', fa:'#ea7d68'};
+
+/* n(id, group, [enLabel, enBody], [zhLabel, zhBody], source, extra)
+   extra.m / extra.f = [en, zh] text for the engineering / art side of a pair */
+const N = [];
+function n(id,g,en,zh,s,x){N.push({id,g,en,zh,s,x:x||{}})}
+
+/* ---------- core ---------- */
+n('hub','core',
+ ['Mech·Art Resonance','Two departments that seldom share a classroom turn out to share a vocabulary. Mechanical engineering works to eliminate error, damp vibration and optimise structure; fine art explores perception, rhythm and the meaning of matter. This graph maps where they meet: the courses that overlap, the keywords both use with double meanings, the theories that tie machines to beauty, and the people who crossed over in either direction. The name borrows a mechanical idea: resonance happens when two systems share a natural frequency, and what engineers usually try to suppress, artists amplify.'],
+ ['機藝共振','兩個很少共用教室的科系，其實共用著一套詞彙。機械系致力於「消除誤差、抑制振動、優化結構」，美術系則探索「感知、韻律與物質的意義」。本圖譜描繪兩者的交會：重疊的課程、具雙重語意的共同關鍵字、連結機械與美的理論，以及從兩個方向跨越邊界的人物。名稱借用一個機械概念：當兩個系統具有相同的自然頻率，就會產生「共振」；工程師通常極力抑制的現象，正是藝術家刻意放大的對象。'],
+ 'Findart；整合自講者研究筆記（機械系 × 美術系課程交集的知識圖譜）');
+n('me','core',
+ ['Mechanical Engineering','The engineering pole. Core courses: engineering drawing and CAD, statics and dynamics, mechanisms, mechanics of materials, engineering materials, manufacturing and workshop practice, fluid mechanics, vibration, automatic control, mechatronics, optics and human factors. Its knowledge is largely explicit: written as formulas, drawings, tolerances and standards, so it can be taught at scale and checked.'],
+ ['機械工程學系','工程端的一極。核心課程：工程圖學與 CAD、靜力學與動力學、機構學、材料力學、工程材料、機械製造與工廠實習、流體力學、振動學、自動控制、機電整合、光學與人因工程。其知識以「顯性知識」為主，可寫成公式、圖面、公差與標準，因此能大規模傳授與驗證。'],
+ '講者筆記〈機械系課程和美術系課程的知識交集〉');
+n('fa','core',
+ ['Fine Arts','The art pole. Core courses: drawing and perspective, anatomy and proportion, colour theory, 2D and 3D composition, sculpture (casting, forging, welding, wood), metalsmithing, mixed media, photography and lighting, new media and interactive installation, time-based art. Much of its knowledge is tacit: learned by eye and hand in the studio, through critique and long practice.'],
+ ['美術學系','藝術端的一極。核心課程：素描與透視、人體解剖與比例、色彩學、平面與立體構成、雕塑（鑄造、鍛造、焊接、木工）、金工、複合媒材、攝影與燈光、新媒體與互動裝置、時間性藝術。其知識多屬「默會知識」，在工作室中透過眼與手、評圖與長期練習習得。'],
+ '講者筆記〈機械系課程和美術系課程的知識交集〉');
+n('id_out','core',
+ ['Industrial Design','Outcome where space, form, material and human-factors knowledge converge: objects that work and are a pleasure to own. In Taiwan this path runs through industrial and product design departments (for example NCKU, NTUST, Taipei Tech) and design-thinking micro-programs in engineering universities.'],
+ ['工業設計（匯流成果）','空間、造形、材料與人因知識匯流的終端：既能運作、又令人樂於擁有的器物。在臺灣，這條路徑主要落在工業設計／產品設計系（如成大、臺科大、北科大），以及理工大學開設的設計思考、文創設計微學程。'],
+ '講者筆記〈機械系-美術系課程交集的知識圖譜〉');
+n('ka_out','core',
+ ['Kinetic & Interactive Art','Outcome where dynamics, light and feedback control converge: works that move, sense and respond, creating emotion rather than solving a practical problem. In Taiwan: new media and technology-art programs such as TNUA New Media Art, NTHU Arts and Design, NYCU Applied Arts.'],
+ ['動力與互動藝術（匯流成果）','物理動態、光影與回饋控制匯流的終端：會動、會感測、會回應的作品，目的在引發情感而非解決實用問題。在臺灣對應北藝大新媒體藝術學系、清大藝術與設計學系、陽明交大應用藝術研究所等科技藝術學程。'],
+ '講者筆記〈機械系-美術系課程交集的知識圖譜〉');
+
+/* ---------- curriculum intersections ---------- */
+function c(id,en,zh,m,f,s){n(id,'course',en,zh,s||'講者筆記〈機械系課程和美術系課程的知識交集〉',{m,f})}
+c('c_geo',
+ ['Geometry & Form','Both sides project three-dimensional space onto a flat sheet and define curved surfaces, one mathematically, one by eye. Engineering adds tolerance and manufacturability; art adds tension, rhythm and balance. Together they produce parametric design and streamlined industrial form.'],
+ ['空間幾何與形態生成','兩系都在處理「三維空間在二維平面的投影」與「曲面的定義」，一方用數學，一方用眼睛。機械系關注公差與可製造性，美術系關注張力、韻律與視覺平衡；兩者結合便產生參數化設計與流線型工業造形。'],
+ ['Engineering drawing · CAD · computational geometry · reverse engineering','工程圖學 · CAD · 計算幾何 · 逆向工程'],
+ ['Perspective · 3D composition · anatomy & proportion · digital sculpture','透視學 · 立體構成 · 人體解剖與比例 · 數位雕塑']);
+c('c_dfab',
+ ['Digital Fabrication','From model to object: the same 3D file can be a machined part or a sculpture. Rapid prototyping lets art students iterate like engineers, and engineering students sculpt like artists.'],
+ ['數位建模與實體製造','從模型到實物：同一個 3D 檔案可以是加工零件，也可以是雕塑。快速打樣讓美術系學生能像工程師一樣反覆迭代，也讓機械系學生能像藝術家一樣造形。'],
+ ['CAM · CNC machining · 3D printing · laser cutting','電腦輔助製造 CAM · CNC 加工 · 3D 列印 · 雷射切割'],
+ ['Digital sculpture (ZBrush, Blender) · installation basics · spatial design','數位雕塑（ZBrush、Blender）· 裝置藝術基礎 · 空間設計'],
+ '講者筆記〈機械系-美術系課程交集的知識圖譜〉');
+c('c_kin',
+ ['Motion & Time','Engineering studies how linkages, gears and cams produce exact trajectories; art gives those motions narrative and a sense of life. Here a work becomes a container of time: speed, frequency and rhythm are its medium.'],
+ ['運動學、動力學與時間美學','機械系研究連桿、齒輪與凸輪如何產生精確的運動軌跡；美術系則賦予這些運動敘事性與生命感。作品在此成為「時間的容器」，速度、頻率與韻律就是媒材。'],
+ ['Mechanisms · kinematics · dynamics · vibration','機構學 · 運動學 · 動力學 · 振動學'],
+ ['Kinetic art · time-based art · performance','動力藝術 · 時間性藝術 · 表演藝術']);
+c('c_mat',
+ ['Materials & Craft','Both must learn the physical limits of materials through hand and tool: ductility, hardness, stress concentration. Engineering reads them from stress-strain curves; art reads oxidation, texture and lustre as visual warmth.'],
+ ['材料科學與物質工藝','兩者都必須透過雙手與工具理解材料的物理極限：延展性、硬度、應力集中。機械系以應力-應變曲線掌握材料，美術系則從氧化、肌理與光澤讀出視覺溫度。'],
+ ['Engineering materials · manufacturing processes · heat & surface treatment · workshop (turning, milling, welding)','工程材料 · 機械製造 · 熱處理與表面工程 · 工廠實習（車、銑、焊）'],
+ ['Sculpture craft (casting, forging, wood, ceramics) · metalsmithing & jewellery · mixed media','雕塑工藝（鑄造、鍛造、木工、陶藝）· 金工與珠寶 · 複合媒材']);
+c('c_opt',
+ ['Light & Perception','Engineering computes refraction, reflection and physically based rendering; art studies how light and colour move the viewer. Both meet in rendering, lighting design and optical illusion.'],
+ ['光學、視覺感知與呈現','機械端計算光線的折射、反射與物理渲染（PBR）；美術端研究色彩與光影如何牽動觀者心理。兩者交會於產品渲染、燈光設計與光影錯覺藝術。'],
+ ['Optical engineering · computer graphics','光學工程基礎 · 計算機圖學'],
+ ['Colour theory · photography & lighting · visual communication','色彩學 · 攝影與燈光 · 視覺傳達與構成']);
+c('c_ctl',
+ ['Control & Interaction','Sensors, microcontrollers and closed-loop control let a work notice its audience. What engineering uses to hold a system steady, art uses to make the viewer a co-author.'],
+ ['動態結構與感測互動','感測器、微處理器與閉迴路控制讓作品「察覺」觀眾。工程用來讓系統保持穩定的機制，藝術拿來讓觀眾成為共同創作者。'],
+ ['Automatic control · mechatronics · microprocessors & sensors','自動控制 · 機電整合 · 微處理機與感測器應用'],
+ ['New media / technology art · sound & light interaction · cross-disciplinary performance','新媒體／科技藝術 · 聲音與光影互動 · 跨領域展演'],
+ '講者筆記〈機械系-美術系課程交集的知識圖譜〉');
+c('c_hum',
+ ['People & Objects','Human factors puts the body\'s physical and mental scale at the centre of machine design, so a product not only works but feels intuitive and beautiful. Art brings the embodied, emotional and symbolic side of the same relationship.'],
+ ['人與器物','人因工程把「人的生理與心理尺度」放進機械設計的核心，讓器物不只能運作，更符合直覺與美感；美術則帶來同一關係中身體經驗、情感與符號的一面。'],
+ ['Ergonomics / human factors · anthropometry · HMI','人因工程 · 人體計測 · 人機介面'],
+ ['Body & anatomy · emotional and symbolic form · speculative design','人體與解剖 · 情感與符號造形 · 推測設計']);
+
+/* ---------- shared keywords ---------- */
+function k(id,en,zh,m,f){n(id,'keyword',[en,''],[zh,''],'講者筆記〈跨領域關鍵字的雙語對照表〉〈共享超過 25 組核心跨界關鍵字〉',{m,f})}
+k('k_proj','Projection','投影',['Orthographic projection: three-view drawings that carry exact dimensions and tolerances.','正投影視圖：以三視圖精準傳達尺寸與加工公差。'],['Light and projection mapping: images and shadows cast onto space to layer real and virtual.','光影與媒體投影：將影像與陰影投射於空間，創造虛實交錯的層次。']);
+k('k_persp','Perspective','透視',['Isometric and technical perspective in drawings and CAD viewports, to help people read 3D assemblies.','等角圖與工程透視：在圖面與 CAD 視窗中輔助理解立體結構。'],['Linear and atmospheric perspective: vanishing points and tonal fade build depth on a flat canvas.','線性與大氣透視：以消失點與明暗漸變在畫布上建構景深。']);
+k('k_manifold','Manifold','流形',['Watertight solid topology: a closed, hole-free model with consistent normals, required for 3D printing and CAM.','水密實體拓撲：封閉、無破面、法向量一致，是 3D 列印與 CAM 的必要條件。'],['Continuous organic surface: seamless, flowing form in digital sculpture and parametric design.','連續有機曲面：數位雕塑與參數化設計中無接縫、如水流般延展的造形。']);
+k('k_prop','Proportion & Scale','比例與尺度',['Gear ratios, slenderness ratios and tolerance scale decide efficiency and stability.','齒輪比、長細比與公差尺度決定傳動效率與結構穩定。'],['Golden ratio, body proportion and psychological scale decide harmony and impact.','黃金比例、人體比例與心理尺度決定和諧與震撼。']);
+k('k_force','Force & Tension','力與張力',['Stress analysis: tension, compression, shear and stress concentration under load.','應力分析：負載下的拉力、壓力、剪力與應力集中。'],['Visual and structural tension: compositions on the verge of release; tensegrity that seems to float.','視覺張力與結構張力：一觸即發的構圖，以及看似懸浮的張拉整體。']);
+k('k_motion','Motion / Kinematics','運動',['Kinematics of mechanisms: degrees of freedom, trajectories, velocity and acceleration of linkages, gears and cams.','機構運動學：連桿、齒輪、凸輪的自由度、軌跡、速度與加速度。'],['Kinetic art: repeated or random movement given life, narrative and metaphor.','動力藝術：賦予重複或隨機運動生命感、敘事性與隱喻。']);
+k('k_balance','Balance / Equilibrium','平衡',['Static and dynamic equilibrium: zero net force and moment; balancing rotors.','靜力與動力平衡：合力與合力矩為零；轉子配重消除震動。'],['Visual weight: colour, value and mass arranged so a picture is stable without being dull.','視覺重量平衡：以色彩、明暗與形體配置使畫面穩定而不呆板。']);
+k('k_fluid','Fluid','流體',['Fluid mechanics: laminar and turbulent flow, viscosity, aerodynamic drag.','流體力學：層流、紊流、黏滯度與空氣阻力。'],['Organic flow and chance: fluid painting, water and smoke sculpture, traces of diffusion.','有機流動與偶然性：流體畫、水景與煙霧雕塑，捕捉擴散的痕跡。']);
+k('k_vib','Vibration & Frequency','振動與頻率',['Modal analysis and damping: find natural frequencies to avoid resonance, fatigue and noise.','模態分析與減振：找出自然頻率，避免共振造成疲勞與噪音。'],['Cymatics and sound art: vibration made visible as patterns, light and immersive sound.','音流學與聲音藝術：把振動轉化為可見的圖紋、光影與沉浸聲響。']);
+k('k_form','Form','造形',['Form follows function: the outline is fixed by mechanism space, cooling and aerodynamics.','機能決定造形：外形由內部機構空間、散熱與空氣動力定義。'],['Expressive and symbolic form: point, line, plane and volume carrying feeling and culture.','抽象情感與符號造形：點線面體承載情感與文化意涵。']);
+k('k_struct','Structure','結構',['Load-bearing frames and topology optimisation: the least material for the greatest load.','承重骨架與拓撲優化：以最少材料承受最大外力。'],['Compositional and 3D structure: the hidden grid that guides the eye; how a sculpture holds its mass.','畫面骨架與立體構成：引導視線的隱性網格，以及雕塑量體的支撐關係。']);
+k('k_rhythm','Module & Rhythm','模組與韻律',['Modular design and periodic motion: standard parts, cam timing, exact cycles.','模組化設計與週期運動：標準零件、凸輪節拍、精準週期。'],['Repetition and visual rhythm: arrays, gradations and spacing that sound like music.','單元重複與視覺節奏：陣列、漸變與疏密，產生如音樂般的韻律。']);
+k('k_mat','Material & Texture','材質與肌理',['Material properties and surface roughness: Young\'s modulus, hardness, Ra.','材料性質與表面粗糙度：楊氏係數、硬度、Ra 值。'],['Materiality and tactile texture: grain, temperature and handmade traces as metaphor.','媒材語彙與觸覺肌理：紋理、溫度與手作痕跡所帶來的物質隱喻。']);
+k('k_surface','Surface Finish / Patina','表面處理',['Surface engineering: anodising, plating, heat treatment, blasting for durability.','表面工程：陽極氧化、電鍍、熱處理、噴砂以提升耐磨抗蝕。'],['Patination and ageing: sulphides and acids colour metal and record the passing of time.','化學著色與時間包漿：以硫化、酸蝕賦予金屬色澤與歲月痕跡。']);
+k('k_light','Light, Shadow & Refraction','光影與折射',['Optical engineering and PBR: Snell\'s law, reflectance, illuminance.','光學工程與物理渲染：司乃耳定律、反射率、照度分佈。'],['Chiaroscuro and lighting design: contrast that models volume and steers emotion.','明暗對比與燈光設計：以強烈光影塑造量體並引導情緒。']);
+k('k_feedback','Feedback & Control','回饋與控制',['Closed-loop control: sensors measure error and correct it in real time (PID).','閉迴路控制：感測器量測誤差並即時修正（PID）。'],['Participatory feedback: the audience\'s movement or voice changes the work.','參與式互動回饋：觀眾的動作或聲音觸發作品變化。']);
+k('k_interface','Interface','介面',['Human-machine interface and fits between parts: intuitive, fail-safe operation.','人機介面與零件配合：直覺、防呆、安全的操作。'],['Sensory boundary: where the body meets machines and the virtual, as a philosophical edge.','感官邊界：肉身與機械、數位虛擬交換感知的哲學邊界。']);
+k('k_ergo','Ergonomics','人因工學',['Anthropometry and usability: tools and cockpits sized to bodies to reduce fatigue.','人體計測與操作效率：依人體尺寸設計工具與座艙，降低疲勞。'],['Embodied experience: from anatomy and performance art, the intimacy of body, object and space.','身體經驗與尺度共鳴：從解剖學與行為藝術探索身體、器物與空間的親密關係。']);
+
+/* ---------- theory ---------- */
+function t(id,en,zh,s){n(id,'theory',en,zh,s)}
+t('t_pacey',
+ ['Pacey · Meaning in Technology','Arnold Pacey (MIT Press, 1999) argues that technology is experienced, not only applied: through music and rhythm, visual thinking, meaning in the hands, and social meaning. He asks for a people-centred technology, and supplies much of the vocabulary this lecture uses for the overlap of craft and engineering.'],
+ ['佩西《技術的意義》','阿諾德·佩西（MIT Press，1999）主張技術不只被應用，更被「經驗」：透過音樂與節奏、視覺思考、掌中的意義與社會意義。他呼籲以人為本的技術，也為本演講提供了談論工藝與工程交集的大部分語彙。'],
+ '講者筆記〈第一章至第九章的內容摘要〉');
+t('t_visual',
+ ['Visual Thinking · the Mind\'s Eye','Pacey (ch. 2) shows that inventors and engineers often think in pictures without words. Leonardo\'s notebooks, Joshua Field sketching while he talked, and James Nasmyth seeing the steam hammer complete in his mind\'s eye are his examples. Eugene Ferguson\'s Engineering and the Mind\'s Eye (1992) makes the same case: drawing is a way of thinking, which is why engineering drawing and studio drawing share a root.'],
+ ['視覺思考 · 心靈之眼','佩西（第二章）指出發明家與工程師常以「無須言語的圖像」思考：達文西的手稿、約書亞·菲爾德邊說邊畫、納斯密斯在心靈之眼中看見完整的蒸汽錘。尤金·弗格森《工程與心靈之眼》（1992）亦持同樣論點：繪圖本身就是思考，這也是工程圖學與素描同源的原因。'],
+ '講者筆記〈Leonardo da Vinci 的 Visual Thinking〉；Ferguson, Engineering and the Mind\'s Eye (MIT Press, 1992)');
+t('t_tacit',
+ ['Tacit vs Explicit Knowledge','Michael Polanyi (The Tacit Dimension, 1966): "we can know more than we can tell." Explicit knowledge can be written as formulas and manuals; tacit knowledge lives in the eye and hand. The lecture\'s working metaphor: explicit knowledge is technique, tacit knowledge is art, and mastery of a technique becomes art.'],
+ ['默會知識與顯性知識','麥可·波蘭尼（《默會的維度》，1966）：「我們所知道的，多於我們所能言說的。」顯性知識可寫成公式與手冊；默會知識存在於眼與手之中。本演講的工作隱喻：顯性知識是技術，默會知識是藝術，而技術練到極致便成為藝術。'],
+ '講者筆記〈「顯性知識」是技術 -「默會知識」是藝術〉');
+t('t_glegg',
+ ['Glegg · The Engineer as Artist','Gordon Glegg, Cambridge engineering-design teacher and author of The Design of Design (1969), quoted by Pacey: the engineer is a creative artist in a sense no pure scientist is, because the engineer makes something. Discovery explains what exists; design brings into being what did not. Aesthetic judgement and a sense of form often guide the design before calculation confirms it.'],
+ ['格萊格 · 工程師即藝術家','戈登·格萊格，劍橋大學工程設計教師，著有《設計的設計》（1969），被佩西引用：工程師在某種純科學家從未體驗的意義上是創造性的藝術家，因為工程師「做出東西」。科學解釋已存在的事物，設計則讓不存在的事物誕生；審美判斷與「形式感」往往先引導設計，計算隨後驗證。'],
+ '講者筆記〈Gordon Glegg 強調工程學本身就是一門獨特且獨立的造物藝術〉');
+t('t_struct',
+ ['Structural Art','David Billington\'s The Tower and the Bridge (1983) names a tradition of engineers as artists, judged by efficiency, economy and elegance. His key example, Robert Maillart\'s Salginatobel Bridge (1930), shows a form found by an engineer\'s sense of form and then proved by calculation, which is the point Glegg and Pacey make.'],
+ ['結構藝術','大衛·比林頓《塔與橋》（1983）提出「結構藝術」傳統：以效率、經濟、優雅三項標準評價工程師的作品。他的代表案例，馬亞爾的薩爾基那山谷橋（1930），正是工程師先以形式感找到造形、再以計算證明，呼應格萊格與佩西的論點。'],
+ 'Billington, The Tower and the Bridge (1983)；講者筆記〈Gordon Glegg〉');
+t('t_two',
+ ['The Two Cultures','C. P. Snow\'s 1959 Rede Lecture described a gulf between scientists and literary intellectuals. Two years earlier, engineer-historian L. T. C. Rolt, in his biography of Brunel (1957), mourned the same split: once artists and engineers saw the picture whole, and confidence in progress gave way to fear when they parted. This lecture is an argument for rebuilding that shared picture between two departments.'],
+ ['兩種文化','C. P. 斯諾 1959 年的瑞德講座指出科學家與人文知識分子之間的鴻溝。早兩年，工程師兼史家 L. T. C. 羅爾特在《布魯內爾傳》（1957）後記已感嘆同樣的分裂：藝術家與工程師曾並肩看見全景，分家之後，對進步的信心轉為恐懼。本演講正是要在兩個科系之間重建這幅共同的全景。'],
+ '講者筆記〈「兩種文化」理論〉');
+t('t_steam',
+ ['STEAM Education','Adding Art to STEM is today\'s institutional answer to the two-cultures problem: project-based learning, making, design thinking. The notes conclude it succeeds in form (students now speak both languages) but only partly in spirit, since art is often reduced to styling in service of technology.'],
+ ['STEAM 教育','在 STEM 中加入藝術（Art），是當代對「兩種文化」問題的制度性回應：專題式學習、創客、設計思考。筆記的結論是：形式上成功（學生具備跨領域對話能力），精神上只算部分成功，因為藝術常被簡化為服務科技的美化。'],
+ '講者筆記〈「兩種文化」理論〉');
+t('t_bauhaus',
+ ['Bauhaus · Art and Technology','"Art and Technology: a New Unity" was Walter Gropius\'s Bauhaus programme from 1923. Workshops trained students to design for industrial production, and teachers such as László Moholy-Nagy brought light, motion and machines into art. Max Bill, a Bauhaus student, later founded the Ulm School of Design (HfG Ulm), a model for industrial design education.'],
+ ['包浩斯 · 藝術與技術','「藝術與技術：新的統一」是葛羅培斯自 1923 年起的包浩斯綱領。工作坊訓練學生為工業生產設計，莫霍利-納吉等教師把光、運動與機械帶進藝術。包浩斯學生麥克斯·比爾日後創立烏爾姆造型學院，成為工業設計教育的典範。'],
+ '包浩斯史料；講者筆記〈六位橫跨工程與藝術的指標性創作者〉');
+t('t_futur',
+ ['Futurism · Speed','Marinetti\'s Futurist Manifesto (Le Figaro, 1909) declared a roaring racing car more beautiful than the Victory of Samothrace. Boccioni, Balla and Severini tried to paint and sculpt speed itself with repeated contours and fragmented planes, as in Boccioni\'s Unique Forms of Continuity in Space (1913).'],
+ ['未來主義 · 速度','馬里內蒂〈未來主義宣言〉（《費加洛報》，1909）宣稱一輛咆哮的賽車比《薩莫色雷斯的勝利女神》更美。博丘尼、巴拉、塞韋里尼以重複輪廓與碎裂平面描繪「速度」本身，如博丘尼《空間中連續性的獨特形式》（1913）。'],
+ '講者筆記〈Painters associated with mechanical aesthetics〉');
+t('t_machine',
+ ['Machine Aesthetic','After 1918 the machine became a subject and a model. Fernand Léger: "I have used the machine as others have used the nude or still life" (The Mechanical Elements, 1918–23). Le Corbusier: "a house is a machine for living in" (1923). Charles Sheeler\'s Precisionist paintings of Ford\'s River Rouge plant (American Landscape, 1930) present industry with near-religious calm. J. M. W. Turner\'s Rain, Steam and Speed (1844) is an early forerunner.'],
+ ['機械美學','1918 年後，機器同時成為題材與典範。萊熱：「我運用機器，正如他人運用裸體或靜物。」（《機械元素》，1918–23）。柯比意：「住宅是居住的機器」（1923）。希勒的精確主義畫作描繪福特魯奇河工廠（《美國風景》，1930），以近乎宗教的莊嚴呈現工業。透納《雨、蒸汽與速度》（1844）則是更早的先聲。'],
+ '講者筆記〈Painters associated with mechanical aesthetics〉');
+t('t_mechano',
+ ['Mechanomorphs & Mechanofaktura','Francis Picabia arrived in New York in 1915 and drew "mechanomorphic" portraits from machine parts, such as a young American girl as a spark plug. In Warsaw, Henryk Berlewi\'s Mechano-Faktura manifesto (1924) asked painting to drop illusion and imitate the rhythm of mechanised production, in black, white and red.'],
+ ['機械形態與機械製造論','皮卡比亞 1915 年抵達紐約，以機械零件繪製「機械形態」肖像，例如以火花塞描繪一位美國少女。在華沙，貝爾萊維的〈機械製造〉宣言（1924）主張繪畫揚棄空間錯覺，以黑、白、紅模仿機械化生產的節奏。'],
+ '講者筆記〈Painters associated with mechanical aesthetics〉');
+t('t_kinetic',
+ ['Kinetic Art','Art in which real movement, by wind, gravity or motor, is the medium. Early landmarks: Naum Gabo\'s Kinetic Construction (1920) and Duchamp\'s rotating optical machines; the 1955 exhibition Le Mouvement in Paris (Calder, Tinguely, Duchamp, Soto, Agam, Bury) gave the movement its name. Sub-types in the notes: kinetic sculpture, cybernetic/robotic art, bio-mechanical art, automata.'],
+ ['動力藝術','以真實運動（風力、重力或馬達）為媒材的藝術。早期里程碑：賈柏《動力構成》（1920）與杜象的旋轉光學裝置；1955 年巴黎「運動」展（考爾德、丁格利、杜象、索托、阿岡、布里）讓此流派得名。筆記中的分類：動力雕塑、控制論／機器人藝術、仿生機械藝術、自動機。'],
+ '講者筆記〈機械與藝術的相關創作分類〉');
+t('t_cyber',
+ ['Cybernetic Art','Norbert Wiener\'s Cybernetics (1948) described control and communication in animals and machines. Artists took feedback itself as material: works that sense and answer. The exhibition Cybernetic Serendipity (ICA London, 1968) gathered this new field, the same year Wen-Ying Tsai showed his first feedback sculptures in New York.'],
+ ['控制論藝術','維納《控制論》（1948）描述動物與機器中的控制與通訊。藝術家把「回饋」本身當作材料，創作會感測、會回應的作品。1968 年倫敦 ICA「控制論的意外發現」展集結此新領域；同年，蔡文穎在紐約首次發表回饋控制雕塑。'],
+ '講者筆記〈機械與藝術的相關創作分類〉');
+t('t_eat',
+ ['E.A.T. · Experiments in Art and Technology','Founded in 1967 by Bell Labs engineers Billy Klüver and Fred Waldhauer with artists Robert Rauschenberg and Robert Whitman, after the performance series 9 Evenings: Theatre and Engineering (1966). It paired artists with engineers one-to-one, a working model for a joint ME × Fine Arts studio.'],
+ ['E.A.T. 藝術與技術實驗','1967 年由貝爾實驗室工程師比利·克盧佛、佛瑞德·瓦爾德豪爾與藝術家羅森伯格、羅伯特·惠特曼創立，前身為 1966 年的「九夜：劇場與工程」。它讓藝術家與工程師一對一合作，正是機械系 × 美術系聯合工作室的可行範本。'],
+ 'E.A.T. 史料');
+t('t_kansei',
+ ['Kansei Engineering & Pleasurable Products','Kansei engineering, developed by Mitsuo Nagamachi from the 1970s, translates feelings into design parameters. Patrick W. Jordan\'s Designing Pleasurable Products (2000) moves human factors beyond usability to four pleasures: physical, social, psychological and ideological.'],
+ ['感性工學與愉悅產品','長町三生自 1970 年代發展的感性工學，把感受轉譯為設計參數。派翠克·喬丹《設計愉悅的產品》（2000）讓人因工程超越可用性，提出生理、社會、心理、意識形態四種愉悅。'],
+ '講者筆記〈Designing Pleasurable Products〉');
+
+/* ---------- creators & works ---------- */
+function cr(id,en,zh,s){n(id,'creator',en,zh,s)}
+cr('tinguely',
+ ['Jean Tinguely · Homage to New York','Swiss sculptor of "meta-mechanics": noisy, useless machines built from scrap that mock industry\'s worship of precision. Homage to New York (MoMA garden, 1960) shook, smoked and destroyed itself in under half an hour, with engineering help from Billy Klüver. Later: the Stravinsky Fountain in Paris (1983) with Niki de Saint Phalle.'],
+ ['尚·丁格利《向紐約致敬》','瑞士雕塑家，「元機械」的創造者：以廢鐵拼成喧鬧、無用的機器，嘲諷工業對精準的崇拜。《向紐約致敬》（MoMA 庭園，1960）在不到半小時內冒煙、演奏並自毀，工程部分由比利·克盧佛協助。之後與妮基·桑法勒合作巴黎《史特拉汶斯基噴泉》（1983）。'],
+ '講者筆記〈Jean Tinguely 的作品屬哪一類？〉');
+cr('jansen',
+ ['Theo Jansen · Strandbeest','Dutch artist who studied physics at TU Delft. Since 1990 he has evolved wind-walking "beach animals" of PVC tube. A computer genetic algorithm found the 11 rod ratios of Jansen\'s linkage, which turns crank rotation into a smooth walking step; sails and plastic bottles store wind as air pressure. Many identical legs moving out of phase read as a living gait.'],
+ ['泰奧·揚森《仿生獸》','荷蘭藝術家，曾於台夫特理工大學主修物理。1990 年起以 PVC 管「演化」出靠風行走的沙灘生物。他以遺傳演算法求得揚森連桿的 11 組桿長比例，把曲柄旋轉轉為平穩步態，並以風帆與寶特瓶儲存氣壓。多組相同腿部錯相運轉，便湧現出生命般的步伐。'],
+ '講者筆記〈六位橫跨工程與藝術的指標性創作者〉〈Theo Jansen 11 演算法〉');
+cr('snelson',
+ ['Kenneth Snelson · Needle Tower','American sculptor who studied with Buckminster Fuller at Black Mountain College (1948) and built the first tensegrity structures. In Needle Tower (1968) steel tubes never touch: they float in a net of pre-tensioned cables, turning vector diagrams into a sculpture that seems to defy gravity.'],
+ ['肯尼斯·斯內爾森《針塔》','美國雕塑家，1948 年於黑山學院師事巴克敏斯特·富勒，做出最早的張拉整體結構。《針塔》（1968）中鋼管彼此不接觸，懸浮於預張力鋼索網中，把向量力學圖解化為看似違反重力的雕塑。'],
+ '講者筆記〈六位橫跨工程與藝術的指標性創作者〉');
+cr('maxbill',
+ ['Max Bill · Endless Ribbon','Swiss Bauhaus-trained architect, painter, sculptor and designer, first rector of HfG Ulm. Endless Ribbon (from 1935) is a Möbius strip in stone or metal: a one-sided, non-orientable surface, the same topology a CAD system must handle when normals flip, made into a figure of infinity.'],
+ ['麥克斯·比爾《無盡的緞帶》','瑞士包浩斯出身的建築師、畫家、雕塑家與設計師，烏爾姆造型學院首任校長。《無盡的緞帶》（1935 起）以石材或金屬雕成莫比烏斯帶：單側、不可定向的曲面，也是 CAD 中法向量翻轉時必須處理的拓撲，被轉化為「無限」的意象。'],
+ '講者筆記〈六位橫跨工程與藝術的指標性創作者〉');
+cr('jenny',
+ ['Hans Jenny · Cymatics','Swiss physician and scientist who coined "cymatics" (Kymatik, 1967). Driving plates and liquids with controlled frequencies, he photographed sand and fluids gathering along nodal lines into mandala-like patterns, a visual extension of Chladni figures. Vibration that engineers suppress becomes form.'],
+ ['漢斯·珍妮《音流學》','瑞士醫師與科學家，「音流學」一詞的提出者（《Kymatik》，1967）。他以精確頻率驅動金屬板與液體，拍下沙粒與液體沿節線聚成曼陀羅般的圖紋，延伸自克拉尼圖形。工程師極力抑制的振動，在此成為形態。'],
+ '講者筆記〈六位橫跨工程與藝術的指標性創作者〉');
+cr('ikeda',
+ ['Ryoji Ikeda · test pattern','Japanese composer and visual artist. In series such as test pattern and data.tron, sine waves, pulses and data streams are converted into synchronised black-and-white projections and sound, so frequency is felt at once through eyes, ears and body.'],
+ ['池田亮司《test pattern》','日本作曲家與視覺藝術家。在《test pattern》《data.tron》等系列中，正弦波、脈衝與資料流被轉換成同步的黑白投影與聲響，讓「頻率」同時被眼睛、耳朵與身體感受。'],
+ '講者筆記〈六位橫跨工程與藝術的指標性創作者〉');
+cr('hadid',
+ ['Zaha Hadid · Tamkang Bridge','Iraqi-British architect who first studied mathematics in Beirut and, with Patrik Schumacher, pursued parametricism: continuous, flowing forms computed and then built. Her office won the design competition for the Tamkang Bridge over the Tamsui River mouth (New Taipei) in 2015, the year before she died; the bridge opened on 12 May 2025 as one of her last works. A single 211 m pylon carries an asymmetric cable-stayed deck with a 450 m main span (920 m main bridge), the longest span of any single-pylon asymmetric cable-stayed bridge. Its slender tower and fan of cables turn the load path itself into the image.'],
+ ['札哈·哈蒂《淡江大橋》','伊拉克裔英國建築師，最初在貝魯特主修數學，與舒馬赫推動參數化主義：以運算生成、再實際建造的連續流動造形。她的事務所於 2015 年贏得淡水河口淡江大橋的設計競圖，她於隔年辭世，大橋於 2025 年 5 月 12 日通車，成為她的重要遺作之一。單座 211 公尺橋塔撐起不對稱斜張橋面，主跨 450 公尺、主橋全長 920 公尺，是全球跨度最長的單塔不對稱斜張橋。纖細的橋塔與扇形鋼索，讓「力的傳遞路徑」本身成為地景意象。'],
+ '');
+cr('ganson',
+ ['Arthur Ganson · Gestural Engineering','American kinetic sculptor, BFA University of New Hampshire (1978): an art graduate who taught himself engineering. Works such as Machine with Oil and Machine with Concrete (a gear train so reduced that its last gear is set in concrete) are deliberately useless and philosophical. His show Gestural Engineering ran at the MIT Museum for decades. (Note: the research notes say ME background; sources show a BFA.)'],
+ ['亞瑟·甘森《姿態工程》','美國動力雕塑家，新罕布夏大學美術學士（1978）：藝術科班出身、自學工程。《加油的機器》《混凝土機器》（齒輪層層減速，最後一枚齒輪嵌在混凝土中）刻意無用而充滿哲思。個展「姿態工程」在 MIT 博物館長期展出。（註：研究筆記稱其有機械工程背景，查證資料顯示為美術學士。）'],
+ 'Wikipedia: Arthur Ganson；講者筆記〈003A〉');
+cr('choe',
+ ['U-Ram Choe · Anima-Machines','Korean artist, BFA and MFA in sculpture from Chung-Ang University; his parents were artists and his grandfather an engineer on the first car developed in Korea. His anima-machines hide motors, cams and circuits under fossil-like metal skins that seem to breathe, such as Custos Cavum (2011) and Opertus Lunula Umbra (2013). (Note: training is in sculpture, not engineering.)'],
+ ['崔旴嵐《仿生機械》','韓國藝術家，中央大學雕塑學士與碩士；父母為藝術家，祖父是參與韓國第一部國產車開發的工程師。他的「仿生機械」把馬達、凸輪與電路藏在化石般的金屬外殼下，彷彿在呼吸，如《Custos Cavum》（2011）、《Opertus Lunula Umbra》（2013）。（註：其學歷為雕塑而非工程。）'],
+ 'Wikipedia: U-ram Choe；講者筆記〈003A〉');
+cr('rickey',
+ ['George Rickey · Wind Sculptures','American kinetic sculptor who read modern history at Oxford. He said wartime work with technical apparatus in the US Army Air Force prompted his first mobile (1945). His stainless-steel blades on precision bearings swing slowly in the faintest wind, calm and exact where Calder is playful.'],
+ ['喬治·里基《風動雕塑》','美國動力雕塑家，牛津大學主修近代史。他自述二戰時在美國陸軍航空隊處理技術裝置的經驗，促成他 1945 年的第一件動態雕塑。他以精密軸承支撐的不鏽鋼葉片在微風中緩慢擺動，比考爾德更冷靜精準。'],
+ 'georgerickey.org 年表；講者筆記〈003A〉');
+cr('moholy',
+ ['Moholy-Nagy · Light-Space Modulator','Hungarian Bauhaus teacher (1923–28). His Light Prop for an Electric Stage, known as the Light-Space Modulator (completed 1930), is a motor-driven assembly of metal, glass and perforated discs that paints the room with moving light and shadow: a machine whose product is an image.'],
+ ['莫霍利-納吉《光-空間調節器》','匈牙利籍包浩斯教師（1923–28）。《電動舞台的光道具》，即《光-空間調節器》（1930 完成），以馬達驅動金屬、玻璃與穿孔圓盤，在室內投射流動光影：一台「產品是影像」的機器。'],
+ '包浩斯史料');
+
+/* ---------- painters / artists trained in engineering ---------- */
+function p(id,en,zh,s){n(id,'painter',en,zh,s)}
+p('calder',
+ ['Alexander Calder · Mobiles','Earned a mechanical engineering degree from Stevens Institute of Technology (1919), then studied painting at the Art Students League. He applied levers, moments and balance to hanging sculptures that Duchamp named "mobiles" (1931); he moved from motors to air and chance. Lobster Trap and Fish Tail (1939) hangs at MoMA. Standing works are "stabiles".'],
+ ['亞歷山大·考爾德《動態雕塑》','1919 年於史蒂文斯理工學院取得機械工程學位，後赴藝術學生聯盟學畫。他把槓桿、力矩與平衡原理用於懸吊雕塑，杜象於 1931 年為其命名為「Mobile」；他從馬達驅動轉向氣流與偶然。《龍蝦籠與魚尾》（1939）懸於 MoMA；落地作品稱為「Stabile」。'],
+ '講者筆記〈Alexander Calder 動態雕塑〉');
+p('tsai',
+ ['Wen-Ying Tsai · Cybernetic Sculpture','Chinese-American pioneer: BS in mechanical engineering, University of Michigan (1953), then a decade as an engineer in New York before turning to art in 1963. His Cybernetic Sculpture System (1968) vibrates steel rods under strobe light whose frequency follows sound, so a clap makes the rods seem to freeze or ripple.'],
+ ['蔡文穎《控制論雕塑》','華裔美籍先驅：1953 年密西根大學機械工程學士，在紐約擔任工程師約十年，1963 年轉向藝術。《控制論雕塑系統》（1968）讓振動的鋼桿在頻閃燈下呈現，燈的頻率隨聲音改變，觀眾一拍手，鋼桿便看似靜止或起伏如波。'],
+ 'Wikipedia: Wen-Ying Tsai；講者筆記〈具有機械工程學習背景的畫家〉');
+p('gris',
+ ['Juan Gris · Cubist Painter','Spanish painter who studied engineering at the Madrid School of Arts and Manufactures (1902–04) before turning to painting in Paris. His Synthetic Cubism is the most mathematically ordered of the movement: compositions built on grids and proportional systems, as in Still Life before an Open Window, Place Ravignan (1915).'],
+ ['胡安·格里斯 · 立體派畫家','西班牙畫家，1902–04 年就讀馬德里工藝製造學校的工程課程，後赴巴黎作畫。他的綜合立體主義是此流派中最具數學秩序者：以網格與比例系統架構畫面，如《拉維尼昂廣場的開窗靜物》（1915）。'],
+ 'Britannica: Juan Gris');
+p('gabo',
+ ['Naum Gabo · Kinetic Construction','Russian-born sculptor who studied medicine, natural science and engineering in Munich. His Kinetic Construction (Standing Wave) (1920) is a single motor-driven steel rod whose vibration draws a virtual volume, often called the first kinetic artwork. Co-author of the Realistic Manifesto (1920).'],
+ ['瑙姆·賈柏《動力構成》','俄裔雕塑家，曾在慕尼黑修讀醫學、自然科學與工程。《動力構成（駐波）》（1920）以馬達驅動一根鋼條，振動時畫出虛擬量體，常被視為第一件動力藝術作品。〈現實主義宣言〉（1920）共同作者。'],
+ 'Wikipedia: Naum Gabo');
+p('weygers',
+ ['Alexander Weygers','Dutch-American (1901–1989) with a mechanical engineering degree from Groningen and shipbuilding training in Dordrecht. Sculptor, painter, printmaker and wood engraver, blacksmith and inventor (the 1944 Discopter patent). His books, collected as The Complete Modern Blacksmith, teach artists to make their own tools.'],
+ ['亞歷山大·韋格斯','荷裔美國人（1901–1989），格羅寧根理工學院機械工程學位，並在多德雷赫特受造船訓練。雕塑家、畫家、版畫與木刻家，也是鐵匠與發明家（1944 年 Discopter 專利）。其著作合集《The Complete Modern Blacksmith》教藝術家自製工具。'],
+ 'Wikipedia: Alexander Weygers；講者筆記〈具有機械工程學習背景的畫家〉');
+p('lu',
+ ['Lu Pu-shih (呂璞石)','Taiwanese engineer-painter. Doctorate in engineering from Tohoku University, Japan; professor in National Taiwan University\'s Department of Mechanical Engineering (1947–1981), working on materials testing. The research notes record his mechanical engineering degree (1935) and selection for the colonial-era Taiwan Fine Arts Exhibition; the painting record still needs a primary source.'],
+ ['呂璞石','臺灣的工程師畫家。日本東北大學工學博士；1947–1981 年任教臺大機械工程學系，研究材料實驗。研究筆記記載其 1935 年畢業於東北帝國大學機械工學科，並曾入選臺灣美術展覽會；繪畫經歷仍待一手資料查證。'],
+ '臺大機械系名譽／退休教授名錄；講者筆記〈具有機械工程學習背景的畫家〉');
+p('grosse',
+ ['Jakob Grosse-Ophoff','German artist who earned a mechanical engineering degree at the University of Rostock (2019). Hand-cranked wooden kinetic sculptures with cams and cranks perform human gestures with humour and loneliness: Self-reflection (a torso striking its forehead on a mirror), The Finger, The Tireless Dancer.'],
+ ['雅各布·格羅斯-奧夫霍夫','德國藝術家，2019 年羅斯托克大學機械工程學位。以凸輪與曲柄驅動的手搖木質動力雕塑，帶著幽默與孤寂表演人類姿態：《自我反省》（軀幹不斷以額頭撞鏡）、《The Finger》、《The Tireless Dancer》。'],
+ 'ASME 雜誌 2026 年 4 月號；講者筆記〈003A〉');
+
+/* ---------- engineers with an art background ---------- */
+function e(id,en,zh,s){n(id,'engineer',en,zh,s)}
+e('leonardo',
+ ['Leonardo da Vinci','Trained as a painter in Verrocchio\'s workshop, then worked as a military and civil engineer. His notebooks use drawing as an instrument of thought, a "visual alphabet" of levers, gears and screws combined on paper. Pacey ranks him with Field and Nasmyth as a great visual thinker.'],
+ ['李奧納多·達文西','在維洛及奧工作坊受畫家訓練，之後擔任軍事與土木工程師。他的手稿以繪圖作為思考工具，以槓桿、齒輪、螺旋構成「視覺字母表」在紙上組合。佩西將他與菲爾德、納斯密斯並列為偉大的視覺思考者。'],
+ '講者筆記〈Leonardo da Vinci 的 Visual Thinking〉');
+e('brunelleschi',
+ ['Filippo Brunelleschi','Trained as a goldsmith, then engineered the dome of Florence Cathedral (1420–36) with new hoisting machines and a self-supporting herringbone brick pattern. His perspective demonstrations (c. 1415) gave both painters and engineers a geometric way to draw space.'],
+ ['菲利波·布魯內萊斯基','金匠出身，後主持佛羅倫斯主教座堂圓頂工程（1420–36），發明新的起重機械與自承重的人字形砌磚法。他約 1415 年的透視示範，為畫家與工程師提供了以幾何描繪空間的方法。'],
+ '講者筆記〈Leonardo da Vinci 的 Visual Thinking〉');
+e('nasmyth',
+ ['James Nasmyth · Steam Hammer','Son of the Scottish landscape painter Alexander Nasmyth and a capable painter himself. In 1839 the steam hammer appeared complete in his mind\'s eye and he drew it at once in his Scheme Book. He held that the eye and bare fingers are the main sources of reliable knowledge.'],
+ ['詹姆斯·納斯密斯《蒸汽錘》','蘇格蘭風景畫家亞歷山大·納斯密斯之子，本身亦善畫。1839 年蒸汽錘完整浮現於他的心靈之眼，他隨即畫入「方案簿」。他堅信眼睛與赤裸的手指才是可靠知識的主要來源。'],
+ '講者筆記〈Leonardo da Vinci 的 Visual Thinking〉（引佩西）');
+e('fulton',
+ ['Robert Fulton','American who began as a miniature portrait painter and studied in London with Benjamin West, then turned to engineering: canals, the submarine Nautilus (1800) and the commercially successful steamboat Clermont (1807).'],
+ ['羅伯特·富爾頓','美國人，最初以肖像微型畫維生，赴倫敦師事班傑明·韋斯特，之後轉向工程：運河、潛艇「鸚鵡螺號」（1800）與第一艘商業成功的蒸汽船「克萊蒙號」（1807）。'],
+ '工程史料');
+e('morse',
+ ['Samuel Morse','A history painter (Gallery of the Louvre, 1831–33) and founding president of the National Academy of Design, who then developed the electric telegraph and its code; "What hath God wrought" was sent in 1844. A case of an artist\'s patience applied to a machine.'],
+ ['撒母耳·摩斯','歷史畫家（《羅浮宮畫廊》，1831–33），美國國家設計學院創會會長，之後發展電報與摩斯電碼，1844 年發出「上帝創造了何等奇蹟」。畫家的耐心被轉用於機器的例子。'],
+ '工程史料');
+e('malina',
+ ['Frank Malina · Leonardo','Aeronautical engineer, rocket pioneer and director of the Jet Propulsion Laboratory (1944–46). From 1953 he worked full time as a kinetic light artist in Paris, and in 1968 founded Leonardo, the leading journal of art, science and technology.'],
+ ['法蘭克·馬里納《Leonardo》期刊','航空工程師、火箭先驅，噴射推進實驗室（JPL）主任（1944–46）。1953 年起在巴黎專職創作動力光藝術，並於 1968 年創辦藝術、科學與科技領域的指標期刊《Leonardo》。'],
+ 'Wikipedia: Frank Malina');
+e('kluver',
+ ['Billy Klüver','Swedish-born electrical engineer at Bell Labs who helped Tinguely build Homage to New York (1960), worked with Rauschenberg, Warhol and Cage, and co-founded E.A.T. (1967). He showed what an engineer gives artists: not decoration, but the means to realise an idea.'],
+ ['比利·克盧佛','瑞典裔貝爾實驗室電機工程師。協助丁格利完成《向紐約致敬》（1960），與羅森伯格、沃荷、凱吉合作，並共同創立 E.A.T.（1967）。他示範了工程師能給藝術家的不是裝飾，而是實現構想的手段。'],
+ 'E.A.T. 史料');
+e('calatrava',
+ ['Santiago Calatrava','Studied drawing and painting at the School of Applied Art in Valencia, then architecture, then civil engineering at ETH Zurich (doctorate 1981). Also a sculptor: the Turning Torso tower in Malmö began as a sculpture. His bridges and moving roofs make structure into gesture.'],
+ ['聖地亞哥·卡拉特拉瓦','先於瓦倫西亞應用藝術學校學素描與繪畫，再讀建築，後於蘇黎世聯邦理工學院修讀土木工程（1981 年博士）。他同時是雕塑家：馬爾默「旋轉大樓」源自一件雕塑。他的橋樑與可動屋頂讓結構成為姿態。'],
+ 'Wikipedia: Santiago Calatrava');
+e('dyson',
+ ['James Dyson','Studied at the Royal College of Art in London (furniture and interior design, then industrial design) and became an engineer-inventor: the Ballbarrow, then the cyclonic vacuum cleaner DC01 (1993) after thousands of prototypes. A designer who learned engineering by making.'],
+ ['詹姆斯·戴森','就讀倫敦皇家藝術學院（家具與室內設計，後轉工業設計），成為工程發明家：球輪手推車，以及歷經數千次原型後的氣旋吸塵器 DC01（1993）。從動手做中學會工程的設計師。'],
+ '工程史料');
+
+/* ---------- edges ---------- */
+const E = [
+ ['hub','me'],['hub','fa'],['hub','id_out'],['hub','ka_out'],['hub','t_two'],['hub','t_tacit'],['hub','t_glegg'],
+ ['me','c_geo'],['fa','c_geo'],['me','c_dfab'],['fa','c_dfab'],['me','c_kin'],['fa','c_kin'],['me','c_mat'],['fa','c_mat'],
+ ['me','c_opt'],['fa','c_opt'],['me','c_ctl'],['fa','c_ctl'],['me','c_hum'],['fa','c_hum'],
+ ['c_geo','k_proj'],['c_geo','k_persp'],['c_geo','k_manifold'],['c_geo','k_prop'],['c_geo','k_form'],['c_geo','k_struct'],
+ ['c_dfab','k_manifold'],['c_dfab','k_mat'],
+ ['c_kin','k_motion'],['c_kin','k_balance'],['c_kin','k_vib'],['c_kin','k_rhythm'],['c_kin','k_force'],['c_kin','k_fluid'],
+ ['c_mat','k_mat'],['c_mat','k_surface'],['c_mat','k_struct'],
+ ['c_opt','k_light'],['c_opt','k_proj'],['c_opt','k_persp'],
+ ['c_ctl','k_feedback'],['c_ctl','k_interface'],
+ ['c_hum','k_ergo'],['c_hum','k_interface'],['c_hum','k_form'],
+ ['k_force','k_struct'],['k_motion','k_rhythm'],['k_fluid','k_manifold'],['k_mat','k_light'],['k_vib','k_rhythm'],
+ ['c_geo','id_out'],['c_dfab','id_out'],['c_mat','id_out'],['c_hum','id_out'],['c_kin','ka_out'],['c_ctl','ka_out'],['c_opt','ka_out'],
+ ['t_pacey','t_visual'],['t_pacey','t_tacit'],['t_pacey','t_glegg'],['t_glegg','t_struct'],['t_glegg','me'],['t_tacit','fa'],['t_two','t_steam'],
+ ['t_struct','k_struct'],['t_visual','c_geo'],['t_tacit','c_mat'],
+ ['t_bauhaus','id_out'],['t_bauhaus','t_machine'],['t_futur','t_machine'],['t_futur','k_motion'],['t_machine','t_mechano'],['t_machine','k_form'],
+ ['t_kansei','c_hum'],['t_kansei','k_ergo'],['t_kansei','id_out'],
+ ['t_kinetic','ka_out'],['t_kinetic','c_kin'],['t_cyber','k_feedback'],['t_cyber','ka_out'],['t_eat','ka_out'],['t_eat','t_two'],
+ ['tinguely','t_kinetic'],['tinguely','k_motion'],['tinguely','kluver'],['tinguely','t_mechano'],
+ ['jansen','k_motion'],['jansen','k_rhythm'],['jansen','k_fluid'],['jansen','c_kin'],
+ ['snelson','k_force'],['snelson','k_struct'],['snelson','k_balance'],
+ ['maxbill','k_manifold'],['maxbill','k_prop'],['maxbill','t_bauhaus'],
+ ['jenny','k_vib'],['jenny','k_fluid'],['jenny','k_rhythm'],
+ ['ikeda','k_vib'],['ikeda','k_light'],['ikeda','k_interface'],
+ ['hadid','k_manifold'],['hadid','k_force'],['hadid','k_struct'],['hadid','t_struct'],['hadid','c_dfab'],
+ ['ganson','k_motion'],['ganson','t_kinetic'],['ganson','c_kin'],
+ ['choe','k_motion'],['choe','k_surface'],['choe','c_ctl'],
+ ['rickey','k_balance'],['rickey','t_kinetic'],['rickey','calder'],
+ ['moholy','k_light'],['moholy','t_bauhaus'],['moholy','t_kinetic'],
+ ['calder','me'],['calder','k_balance'],['calder','k_motion'],['calder','t_kinetic'],
+ ['tsai','me'],['tsai','k_feedback'],['tsai','k_vib'],['tsai','t_cyber'],['tsai','t_eat'],
+ ['gris','k_prop'],['gris','k_struct'],['gris','fa'],
+ ['gabo','t_kinetic'],['gabo','k_vib'],['gabo','k_struct'],
+ ['weygers','k_mat'],['weygers','k_surface'],['weygers','c_mat'],
+ ['lu','me'],['lu','c_mat'],['lu','fa'],
+ ['grosse','k_motion'],['grosse','c_kin'],['grosse','k_mat'],
+ ['leonardo','t_visual'],['leonardo','k_persp'],['leonardo','k_prop'],['leonardo','fa'],
+ ['brunelleschi','k_persp'],['brunelleschi','k_struct'],['brunelleschi','leonardo'],
+ ['nasmyth','t_visual'],['nasmyth','k_force'],['nasmyth','fa'],
+ ['fulton','fa'],['fulton','me'],['fulton','morse'],
+ ['morse','fa'],['morse','k_interface'],
+ ['malina','t_kinetic'],['malina','k_light'],['malina','t_steam'],
+ ['kluver','t_eat'],['kluver','t_cyber'],
+ ['calatrava','k_struct'],['calatrava','k_motion'],['calatrava','t_struct'],
+ ['dyson','id_out'],['dyson','k_fluid'],['dyson','c_hum']
+];
+
+const UI = {
+ zh:{title:'<span class="a">機</span><span class="b">藝</span><span class="c">共振</span>',sub:'機械系 × 美術系課程交集知識圖譜',
+  tag:'當可量化的物理法則與可感知的美感直覺，以同一個頻率振動 · 作者 <span class="by">Findart</span>',
+  search:'搜尋節點',ph:'例如：考爾德、流形、包浩斯',flow:'演講導覽路徑',legend:'圖例：點選以顯示／隱藏該類節點',how:'使用方式',
+  howto:'• 拖曳節點可調整版面，滾輪或雙指縮放。<br>• 點選節點，左側顯示說明，相連節點高亮、其餘淡出。<br>• 點選圖例可隱藏或顯示整類節點。<br>• 導覽路徑按鈕依演講順序跳到關鍵節點。<br>• 點空白處或「重設視圖」回到全圖。',
+  me:'機械系一極',fa:'美術系一極',reset:'重設視圖',back:'← 回到總覽',links:'相連節點',src:'資料來源：',mside:'機械工程視角',fside:'美術創作視角',
+  ovTitle:'機藝共振',ovSub:'機械系 × 美術系課程交集知識圖譜',
+  ov:n=>`<p>本圖譜為《機械與藝術》演講而作，把機械工程（左，鋼藍）與美術（右，朱紅）兩系放在兩端，中間以 <b>${n.course}</b> 組課程交集、<b>${n.keyword}</b> 個雙重語意關鍵字相連，並收錄 <b>${n.theory}</b> 個美學／藝術理論、<b>${n.creator}</b> 位跨界創作者與代表作、<b>${n.painter}</b> 位具工程背景的藝術家，以及 <b>${n.engineer}</b> 位具藝術背景的工程師。</p><p>所有路徑最終匯流到兩個成果：<b>工業設計</b>與<b>動力與互動藝術</b>。</p><p class="sub">點選任一節點查看說明。標「註」者為與研究筆記不同、經查證修正之處。</p>`,
+  foot:'<b>機藝共振：機械系 × 美術系課程交集知識圖譜</b> · 作者 <b>Findart</b>',
+  flowS:['兩種文化','默會知識','工程師即藝術家','課程交集','共同關鍵字','機械背景的藝術家','藝術背景的工程師','跨界作品']},
+ en:{title:'<span class="a">Mech</span><span class="b">·</span><span class="c">Art</span> <span class="b">Resonance</span>',sub:'A Knowledge Graph of Where Mechanical Engineering and Fine Arts Curricula Meet',
+  tag:'When measurable physical law and felt aesthetic intuition vibrate at the same frequency · by <span class="by">Findart</span>',
+  search:'Search nodes',ph:'e.g. Calder, manifold, Bauhaus',flow:'Lecture path',legend:'Legend: click to show / hide a category',how:'How to use',
+  howto:'• Drag nodes to rearrange; scroll or pinch to zoom.<br>• Click a node to read about it here; connected nodes light up, others fade.<br>• Click a legend entry to hide or show a whole category.<br>• Lecture-path buttons jump to key nodes in talk order.<br>• Click empty space or Reset view to return to the whole graph.',
+  me:'Engineering pole',fa:'Fine Arts pole',reset:'Reset view',back:'← Back to overview',links:'Connected nodes',src:'Sources: ',mside:'Mechanical engineering view',fside:'Fine arts view',
+  ovTitle:'Mech·Art Resonance',ovSub:'Where Mechanical Engineering and Fine Arts curricula meet',
+  ov:n=>`<p>Made for the lecture <i>Mechanics and Art</i>, this graph pins Mechanical Engineering (left, steel blue) and Fine Arts (right, vermilion) at opposite ends and links them through <b>${n.course}</b> curriculum intersections and <b>${n.keyword}</b> keywords with double meanings. It adds <b>${n.theory}</b> aesthetic and art theories, <b>${n.creator}</b> creators and their works, <b>${n.painter}</b> artists trained in engineering and <b>${n.engineer}</b> engineers with an art background.</p><p>Every path converges on two outcomes: <b>Industrial Design</b> and <b>Kinetic & Interactive Art</b>.</p><p class="sub">Click any node for details. Items marked "Note" correct the research notes after checking sources.</p>`,
+  foot:'<b>Mech·Art Resonance: A Knowledge Graph of Mechanical Engineering × Fine Arts Curricula</b> · by <b>Findart</b>',
+  flowS:['The Two Cultures','Tacit knowledge','Engineer as artist','Courses','Shared keywords','Engineer-trained artists','Art-trained engineers','Cross-over works']}
+};
+const FLOW = ['t_two','t_tacit','t_glegg','c_kin','k_motion','calder','leonardo','jansen'];
+
+const $ = id=>document.getElementById(id);
+const esc = s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const byId = {}; N.forEach(x=>byId[x.id]=x);
+let lang = 'zh';
+try{ const h=location.hash.slice(1); lang = (h==='en'||h==='zh') ? h : (localStorage.getItem('mech-art-lang')||'zh'); }catch(err){}
+if(lang!=='en'&&lang!=='zh') lang='zh';
+
+const L = x=>x[lang][0];
+const counts = {}; Object.keys(GROUPS).forEach(g=>counts[g]=N.filter(x=>x.g===g).length);
+const hidden = new Set();
+let selected = null, net = null, nodesDS = null, edgesDS = null;
+
+function rgba(hex,a){const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);return `rgba(${r},${g},${b},${a})`}
+function colorOf(x){return POLE[x.id]||GROUPS[x.g].c}
+function sizeOf(x){return x.id==='hub'?21:(x.id==='me'||x.id==='fa')?20:(x.g==='core')?17:15}
+function visNode(x,dim){
+  const c=colorOf(x), big=x.g==='core';
+  return {id:x.id,label:L(x),title:L(x),shape:'box',shapeProperties:{borderRadius:7},margin:big?12:8,
+    widthConstraint:{maximum:big?200:170},hidden:hidden.has(x.g),
+    font:{color:dim?'#a3a8ba':'#101217',face:'Noto Sans TC',size:sizeOf(x),bold:big,multi:true},
+    color:dim?{background:'#1d212b',border:rgba(c,.45),highlight:{background:'#1d212b',border:c},hover:{background:'#262b37',border:c}}:{background:c,border:c,highlight:{background:c,border:'#ffffff'},hover:{background:c,border:'#ffffff'}},
+    borderWidth:big?3:1.5};
+}
+
+function renderUI(){
+  const u=UI[lang];
+  document.documentElement.lang = lang==='zh'?'zh-Hant':'en';
+  document.title = lang==='zh'?'機藝共振 Mech·Art Resonance':'Mech·Art Resonance 機藝共振';
+  $('t-title').innerHTML=u.title; $('t-sub').textContent=u.sub; $('t-tag').innerHTML=u.tag;
+  $('t-search').textContent=u.search; $('q').placeholder=u.ph; $('t-flow').textContent=u.flow; $('t-legend').textContent=u.legend;
+  $('t-how').textContent=u.how; $('howto').innerHTML=u.howto; $('t-me').textContent=u.me; $('t-fa').textContent=u.fa;
+  $('reset').textContent=u.reset; $('back').textContent=u.back; $('foot').innerHTML=u.foot;
+  document.querySelectorAll('.lb').forEach(b=>b.classList.toggle('on',b.dataset.lang===lang));
+  $('flow').innerHTML=FLOW.map((id,i)=>`<button type="button" data-id="${id}"><i>${i+1}</i>${esc(u.flowS[i])}</button>`).join('');
+  $('legend').innerHTML=Object.entries(GROUPS).map(([g,v])=>`<button type="button" data-g="${g}" class="${hidden.has(g)?'off':''}"><span class="dot" style="background:${v.c}"></span>${esc(v[lang])}<span class="n">${counts[g]}</span></button>`).join('');
+  if(nodesDS){ nodesDS.update(N.map(x=>({id:x.id,label:L(x),title:L(x)}))); }
+  selected ? renderDetail(selected) : renderOverview();
+}
+
+function renderOverview(){
+  const u=UI[lang]; $('back').style.display='none';
+  $('info-c').innerHTML=`<h2>${esc(u.ovTitle)}</h2><p class="sub">${esc(u.ovSub)} · Findart</p>${u.ov(counts)}`;
+}
+function renderDetail(id){
+  const x=byId[id], u=UI[lang]; if(!x) return;
+  $('back').style.display='block';
+  const g=GROUPS[x.g], c=colorOf(x);
+  let body = x[lang][1] ? `<p>${esc(x[lang][1])}</p>` : '';
+  if(x.x.m) body += `<div class="pair"><div class="m"><b>${esc(u.mside)}</b>${esc(x.x.m[lang==='en'?0:1])}</div><div class="f"><b>${esc(u.fside)}</b>${esc(x.x.f[lang==='en'?0:1])}</div></div>`;
+  const nb = net ? net.getConnectedNodes(id) : [];
+  const links = nb.map(j=>`<button type="button" data-id="${j}" style="border-color:${rgba(colorOf(byId[j]),.6)}">${esc(L(byId[j]))}</button>`).join('');
+  const title = x.g==='keyword' ? `${esc(x.zh[0])} · ${esc(x.en[0])}` : esc(L(x));
+  $('info-c').innerHTML=`<span class="chip" style="color:${c};border-color:${c}">${esc(g[lang])}</span><h2>${title}</h2>${body}
+    ${links?`<h3 style="margin-top:10px">${esc(u.links)}</h3><div class="links">${links}</div>`:''}`;
+}
+
+function focus(id){
+  if(!net||!byId[id]) return;
+  const x=byId[id];
+  if(hidden.has(x.g)){hidden.delete(x.g);}
+  selected=id;
+  const keep=new Set([id,...net.getConnectedNodes(id)]), ke=new Set(net.getConnectedEdges(id));
+  nodesDS.update(N.map(y=>visNode(y,!keep.has(y.id))));
+  edgesDS.update(edgesDS.get().map(ed=>({id:ed.id,color:ke.has(ed.id)?{color:'#e8c46a',opacity:1}:{color:'rgba(160,168,190,.05)'},width:ke.has(ed.id)?2:1})));
+  net.selectNodes([id]);
+  net.focus(id,{scale:Math.max(net.getScale(),.85),animation:{duration:500,easingFunction:'easeInOutQuad'}});
+  renderUI();
+  $('info').scrollIntoView({block:'nearest'});
+}
+function reset(fit){
+  selected=null;
+  if(net){
+    nodesDS.update(N.map(y=>visNode(y,false)));
+    edgesDS.update(edgesDS.get().map(ed=>({id:ed.id,color:{color:'rgba(170,180,205,.28)'},width:1})));
+    net.unselectAll(); if(fit) net.fit({animation:{duration:500}});
+  }
+  renderUI();
+}
+function setLang(l){
+  lang=l; try{localStorage.setItem('mech-art-lang',l)}catch(err){}
+  try{history.replaceState(null,'','#'+l)}catch(err){}
+  renderUI();
+}
+
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('button'); if(!b) return;
+  if(b.classList.contains('lb')) setLang(b.dataset.lang);
+  else if(b.dataset.id) focus(b.dataset.id);
+  else if(b.dataset.g){
+    const g=b.dataset.g; hidden.has(g)?hidden.delete(g):hidden.add(g);
+    if(selected && byId[selected].g===g) selected=null;
+    if(nodesDS) nodesDS.update(N.map(y=>({id:y.id,hidden:hidden.has(y.g)})));
+    renderUI();
+  }
+  else if(b.id==='reset') reset(true);
+  else if(b.id==='back') reset(false);
+});
+$('q').addEventListener('input',ev=>{
+  const q=ev.target.value.trim().toLowerCase(); if(q.length<1) return;
+  const hit=N.find(x=>x.zh[0].toLowerCase().includes(q)||x.en[0].toLowerCase().includes(q));
+  if(hit) focus(hit.id);
+});
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if((h==='en'||h==='zh')&&h!==lang){lang=h;renderUI();}});
+
+renderUI();
+
+if(window.vis){
+  nodesDS=new vis.DataSet(N.map(x=>{
+    const v=visNode(x,false);
+    if(x.id==='me'){v.x=-600;v.y=0;v.fixed=true}
+    if(x.id==='fa'){v.x=600;v.y=0;v.fixed=true}
+    if(x.id==='id_out'){v.x=0;v.y=520}
+    if(x.id==='ka_out'){v.x=0;v.y=-520}
+    return v;
+  }));
+  edgesDS=new vis.DataSet(E.filter(([a,b])=>byId[a]&&byId[b]).map(([a,b],i)=>({id:'e'+i,from:a,to:b,color:{color:'rgba(170,180,205,.28)'},width:1,smooth:{type:'continuous',roundness:.2}})));
+  net=new vis.Network($('net'),{nodes:nodesDS,edges:edgesDS},{
+    layout:{improvedLayout:true,randomSeed:7},
+    interaction:{hover:true,tooltipDelay:150,zoomView:true,dragView:true},
+    physics:{barnesHut:{gravitationalConstant:-11000,centralGravity:.22,springLength:150,springConstant:.035,damping:.5,avoidOverlap:.5},stabilization:{iterations:400}}
+  });
+  net.once('stabilizationIterationsDone',()=>{net.setOptions({physics:false});net.fit();$('load').style.display='none'});
+  net.on('click',pr=>{
+    const se=pr.event&&pr.event.srcEvent;
+    if(se&&se.button===2) return;            /* right button: used for panning, never a click */
+    if(pr.nodes.length) focus(pr.nodes[0]); else if(selected) reset(false);   /* empty click clears highlight but keeps zoom */
+  });
+  /* right-button drag pans the view at the current zoom */
+  const box=$('net'); let rp=null;
+  box.addEventListener('contextmenu',ev=>ev.preventDefault());
+  box.addEventListener('pointerdown',ev=>{ if(ev.button!==2) return; ev.preventDefault(); ev.stopPropagation();
+    rp={x:ev.clientX,y:ev.clientY,pos:net.getViewPosition(),scale:net.getScale()}; box.classList.add('panning');
+    try{box.setPointerCapture(ev.pointerId)}catch(err){} },true);
+  box.addEventListener('pointermove',ev=>{ if(!rp) return; ev.preventDefault(); ev.stopPropagation();
+    net.moveTo({position:{x:rp.pos.x-(ev.clientX-rp.x)/rp.scale,y:rp.pos.y-(ev.clientY-rp.y)/rp.scale},scale:rp.scale,animation:false}); },true);
+  const endPan=ev=>{ if(!rp) return; ev.stopPropagation(); rp=null; box.classList.remove('panning'); };
+  box.addEventListener('pointerup',endPan,true); box.addEventListener('pointercancel',endPan,true);
+  setTimeout(()=>{$('load').style.display='none'},6000);
+}else{
+  $('load').textContent = 'The graph library could not load. 圖譜程式庫無法載入，請確認網路連線。';
+}
+}
+</script>
+</body>
+</html>
