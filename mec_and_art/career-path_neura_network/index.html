@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Career-Path Neural Network</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --ink: #141414;
+    --ink-2: #555;
+    --ink-3: #8a8a8a;
+    --line: #e4e4e4;
+    --panel: rgba(255,255,255,0.92);
+    --panel-border: #dcdcdc;
+    --know: #9a9a9a;
+    --accent: #141414;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); overflow: hidden;
+    font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "Heiti TC", system-ui, sans-serif; }
+  canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; touch-action: none; cursor: default; }
+  canvas.grab { cursor: grab; }
+  canvas.grabbing { cursor: grabbing; }
+
+  header { position: fixed; top: 20px; left: 24px; pointer-events: none; }
+  header h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: 0.02em; }
+  header p { margin: 4px 0 0; font-size: 13px; color: var(--ink-2); }
+
+  .controls { position: fixed; top: 20px; right: 24px; display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; max-width: calc(100vw - 48px); }
+  .btn { font: inherit; font-size: 13px; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--panel-border);
+    background: var(--panel); color: var(--ink); cursor: pointer; backdrop-filter: blur(4px); transition: background .15s, color .15s; }
+  .btn:hover { border-color: #999; }
+  .btn[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  .legend { position: fixed; left: 24px; bottom: 20px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
+    background: var(--panel); border: 1px solid var(--panel-border); border-radius: 12px; padding: 8px 10px; backdrop-filter: blur(4px); max-width: calc(100vw - 48px); }
+  .legend button { font: inherit; font-size: 13px; display: flex; align-items: center; gap: 7px; background: none; border: 0;
+    padding: 4px 8px; border-radius: 8px; cursor: pointer; color: var(--ink); }
+  .legend button:hover { background: #f1f1f1; }
+  .legend button[aria-pressed="false"] { opacity: 0.35; text-decoration: line-through; }
+  .legend .dot { display: inline-block; border-radius: 50%; background: var(--ink); flex: none; }
+  .legend .hint { font-size: 12px; color: var(--ink-3); padding-left: 8px; border-left: 1px solid var(--line); margin-left: 4px; }
+
+  .card { position: fixed; z-index: 5; width: 280px; max-width: calc(100vw - 32px); background: #fff; border: 1px solid var(--panel-border);
+    border-radius: 12px; box-shadow: 0 8px 28px rgba(0,0,0,0.12); padding: 14px 16px; pointer-events: none;
+    opacity: 0; transform: translateY(4px); transition: opacity .15s, transform .15s; }
+  .card.show { opacity: 1; transform: none; }
+  .card .type { display: inline-block; font-size: 11px; letter-spacing: 0.08em; padding: 2px 8px; border-radius: 999px; background: var(--ink); color: #fff; }
+  .card .type.know { background: var(--know); }
+  .card .year { float: right; font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .card h2 { margin: 10px 0 2px; font-size: 16px; line-height: 1.35; }
+  .card .sub { font-size: 12.5px; color: var(--ink-2); margin: 0 0 8px; }
+  .card .desc { font-size: 13.5px; line-height: 1.6; margin: 0; }
+  .card img { display: block; width: 100%; border-radius: 8px; margin-top: 10px; }
+  .card .rel { font-size: 13.5px; line-height: 1.6; margin: 8px 0 0; }
+  .card .rel b { font-weight: 600; }
+
+  @media (max-width: 640px) {
+    header { top: 14px; left: 16px; }
+    header h1 { font-size: 18px; }
+    .controls { top: auto; bottom: 74px; right: 16px; left: 16px; justify-content: flex-start; }
+    .legend { left: 16px; right: 16px; bottom: 14px; }
+    .legend .hint { display: none; }
+  }
+</style>
+</head>
+<body>
+<canvas id="net" aria-label="生涯路徑神經網路互動圖"></canvas>
+
+<header>
+  <h1>Career-Path Neural Network</h1>
+  <p>生涯路徑：看似無關的節點，其實彼此相連</p>
+</header>
+
+<div class="controls">
+  <button class="btn" id="btnAll" aria-pressed="false">顯示全部內容</button>
+  <button class="btn" id="btnTime" aria-pressed="false">時間軸模式</button>
+  <button class="btn" id="btnReset">重置位置</button>
+</div>
+
+<div class="legend" id="legend"></div>
+<div class="card" id="card" role="tooltip"></div>
+
+<script src="data.js"></script>
+<script>
+(() => {
+  const DATA = window.CAREER_DATA;
+  const TYPES = {
+    edu:   { name: "學歷", r: 24, fill: "#141414", lane: 0.60 },
+    work:  { name: "經歷", r: 16, fill: "#141414", lane: 0.80 },
+    event: { name: "事件", r: 9,  fill: "#141414", lane: 0.42 },
+    know:  { name: "知識", r: 15, fill: "#9a9a9a", lane: 0.24 }
+  };
+  const YEAR_MIN = 1966, YEAR_MAX = 2027;
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const MOTION = reduceMotion ? 0.15 : 1;
+
+  const canvas = document.getElementById("net");
+  const ctx = canvas.getContext("2d");
+  const card = document.getElementById("card");
+  let W = 0, H = 0, DPR = 1, S = 1;
+
+  // ── state ──
+  const state = { showAll: false, timeline: false, hidden: new Set(), hover: null, hoverLink: null, selected: null, drag: null };
+
+  const nodes = DATA.nodes.map((n, i) => ({ ...n, x: 0, y: 0, vx: 0, vy: 0, pinned: false, grow: 0,
+    ph: Math.random() * Math.PI * 2, ph2: Math.random() * Math.PI * 2, rx: 0, ry: 0 }));
+  const byId = Object.fromEntries(nodes.map(n => [n.id, n]));
+  const links = DATA.links.filter(l => byId[l.source] && byId[l.target])
+    .map(l => ({ ...l, s: byId[l.source], t: byId[l.target] }));
+  const neighbors = {};
+  nodes.forEach(n => neighbors[n.id] = new Set([n.id]));
+  links.forEach(l => { neighbors[l.s.id].add(l.t.id); neighbors[l.t.id].add(l.s.id); });
+
+  let bg = [], bgLinks = [];
+
+  const yearX = y => W * 0.11 + (y - YEAR_MIN) / (YEAR_MAX - YEAR_MIN) * W * 0.82;
+  // 自由模式：依時間先後平均分布，讓畫面左右都有節點
+  const ranked = [...DATA.nodes].sort((a, b) => a.start - b.start).map(n => n.id);
+  const freeX = n => W * 0.1 + ranked.indexOf(n.id) / (ranked.length - 1) * W * 0.8;
+  const radius = n => TYPES[n.type].r * S * (1 + 0.55 * n.grow);
+  const visible = n => !state.hidden.has(n.type);
+
+  function placeNodes() {
+    nodes.forEach(n => {
+      n.x = freeX(n) + (Math.random() - 0.5) * 80 * S;
+      n.y = H * (0.25 + Math.random() * 0.55);
+      n.vx = n.vy = 0; n.pinned = false;
+    });
+  }
+
+  function buildBackground() {
+    const count = Math.max(140, Math.min(650, Math.round(W * H / 2400)));
+    bg = [];
+    for (let i = 0; i < count; i++) {
+      const tone = Math.random();
+      bg.push({
+        bx: Math.random() * W, by: Math.random() * H,
+        amp: (4 + Math.random() * 10) * MOTION, ph: Math.random() * 6.28, sp: 0.00025 + Math.random() * 0.0005,
+        r: tone < 0.55 ? 1.2 + Math.random() * 1.8 : tone < 0.88 ? 2.5 + Math.random() * 3 : 4 + Math.random() * 5,
+        c: tone < 0.55 ? "#d0d0d0" : tone < 0.88 ? "#bcbcbc" : "#a3a3a3",
+        x: 0, y: 0
+      });
+    }
+    bgLinks = [];
+    const seen = new Set();
+    bg.forEach((p, i) => {
+      const near = bg.map((q, j) => [j, (q.bx - p.bx) ** 2 + (q.by - p.by) ** 2])
+        .filter(([j]) => j !== i).sort((a, b) => a[1] - b[1]).slice(0, 3);
+      near.forEach(([j]) => {
+        const key = i < j ? i + "-" + j : j + "-" + i;
+        if (!seen.has(key)) { seen.add(key); bgLinks.push([p, bg[j], Math.random() < 0.25]); }
+      });
+    });
+  }
+
+  function resize() {
+    const oldW = W || window.innerWidth, oldH = H || window.innerHeight;
+    W = window.innerWidth; H = window.innerHeight;
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = W * DPR; canvas.height = H * DPR;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    S = Math.max(0.6, Math.min(1.25, Math.min(W / 1200, H / 800) * 1.05));
+    buildBackground();
+    if (oldW && nodes[0].x) nodes.forEach(n => { n.x *= W / oldW; n.y *= H / oldH; });
+  }
+
+  // ── physics ──
+  function step(t) {
+    const cx = W / 2, cy = H * 0.52;
+    const L = 125 * S;
+    nodes.forEach(n => { n.ax = 0; n.ay = 0; });
+
+    for (let i = 0; i < nodes.length; i++) {
+      const a = nodes[i]; if (!visible(a)) continue;
+      for (let j = i + 1; j < nodes.length; j++) {
+        const b = nodes[j]; if (!visible(b)) continue;
+        if (state.timeline && a.type !== b.type) continue; // 時間軸模式：只在同一層內互相推開
+        let dx = a.x - b.x, dy = a.y - b.y; let d2 = dx * dx + dy * dy;
+        if (d2 < 1) { dx = Math.random() - 0.5; dy = Math.random() - 0.5; d2 = 1; }
+        const d = Math.sqrt(d2);
+        const minD = (TYPES[a.type].r + TYPES[b.type].r) * S + (state.timeline ? 44 : 26) * S;
+        let f = (state.timeline ? 2200 : 2600) * S * S / d2;
+        if (d < minD) f += (minD - d) * 0.08;
+        a.ax += dx / d * f; a.ay += dy / d * f; b.ax -= dx / d * f; b.ay -= dy / d * f;
+      }
+    }
+    if (!state.timeline) {
+      links.forEach(l => {
+        if (!visible(l.s) || !visible(l.t)) return;
+        const dx = l.t.x - l.s.x, dy = l.t.y - l.s.y, d = Math.hypot(dx, dy) || 1;
+        const f = (d - L) * 0.010;
+        l.s.ax += dx / d * f; l.s.ay += dy / d * f; l.t.ax -= dx / d * f; l.t.ay -= dy / d * f;
+      });
+    }
+    nodes.forEach(n => {
+      if (state.timeline) {
+        n.ax += (yearX(n.start) - n.x) * 0.05;
+        n.ay += (H * TYPES[n.type].lane - n.y) * 0.02;
+      } else {
+        n.ax += (freeX(n) - n.x) * 0.0016 + (cx - n.x) * 0.0006;
+        n.ay += (cy - n.y) * 0.0012;
+        n.ax += Math.sin(t * 0.00045 + n.ph) * 0.05 * MOTION;
+        n.ay += Math.cos(t * 0.00038 + n.ph2) * 0.05 * MOTION;
+      }
+      const m = 50 * S;
+      if (n.x < m) n.ax += (m - n.x) * 0.05; if (n.x > W - m) n.ax -= (n.x - W + m) * 0.05;
+      if (n.y < m + 50) n.ay += (m + 50 - n.y) * 0.05; if (n.y > H - m - 40) n.ay -= (n.y - H + m + 40) * 0.05;
+
+      if (n === state.drag?.node || n.pinned) { n.vx = n.vy = 0; }
+      else {
+        n.vx = (n.vx + n.ax) * 0.86; n.vy = (n.vy + n.ay) * 0.86;
+        const sp = Math.hypot(n.vx, n.vy); if (sp > 12) { n.vx *= 12 / sp; n.vy *= 12 / sp; }
+        n.x += n.vx; n.y += n.vy;
+      }
+      const wob = (n === state.drag?.node ? 0 : 3.5 * S * MOTION);
+      n.rx = n.x + Math.sin(t * 0.0011 + n.ph) * wob;
+      n.ry = n.y + Math.cos(t * 0.0009 + n.ph2) * wob;
+      const target = (n === state.hover || n === state.selected) ? 1 : 0;
+      n.grow += (target - n.grow) * 0.18;
+    });
+    bg.forEach(p => {
+      p.x = p.bx + Math.sin(t * p.sp + p.ph) * p.amp;
+      p.y = p.by + Math.cos(t * p.sp * 0.8 + p.ph) * p.amp;
+    });
+  }
+
+  // ── drawing ──
+  function focusAlpha(n) {
+    if (!state.selected) return 1;
+    return neighbors[state.selected.id].has(n.id) ? 1 : 0.14;
+  }
+  function linkActive(l) {
+    if (state.selected) return l.s === state.selected || l.t === state.selected;
+    return l === state.hoverLink || (state.hover && (l.s === state.hover || l.t === state.hover));
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
+    const dim = state.selected ? 0.45 : 1;
+
+    // background mesh
+    ctx.globalAlpha = dim;
+    ctx.lineWidth = 0.7;
+    bgLinks.forEach(([a, b, dark]) => {
+      ctx.strokeStyle = dark ? "#cfcfcf" : "#e3e3e3";
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    });
+    bg.forEach(p => { ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill(); });
+
+    // real nodes anchored into the mesh
+    ctx.strokeStyle = "#b5b5b5"; ctx.lineWidth = 0.8;
+    nodes.forEach(n => {
+      if (!visible(n)) return;
+      ctx.globalAlpha = dim * focusAlpha(n);
+      const near = [];
+      for (const p of bg) {
+        const d = (p.x - n.rx) ** 2 + (p.y - n.ry) ** 2;
+        if (near.length < 5) { near.push([d, p]); near.sort((a, b) => a[0] - b[0]); }
+        else if (d < near[4][0]) { near[4] = [d, p]; near.sort((a, b) => a[0] - b[0]); }
+      }
+      near.forEach(([, p]) => { ctx.beginPath(); ctx.moveTo(n.rx, n.ry); ctx.lineTo(p.x, p.y); ctx.stroke(); });
+    });
+    ctx.globalAlpha = 1;
+
+    // timeline axis
+    if (state.timeline) {
+      ctx.font = `${11 * Math.max(S, 0.85)}px sans-serif`;
+      ctx.textAlign = "center"; ctx.textBaseline = "top";
+      const top = Math.min(110, H * 0.13);
+      for (let y = 1970; y <= 2025; y += 5) {
+        const x = yearX(y), major = y % 10 === 0;
+        ctx.strokeStyle = major ? "rgba(0,0,0,0.16)" : "rgba(0,0,0,0.07)"; ctx.setLineDash([3, 5]); ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(x, top + 16); ctx.lineTo(x, H - 90); ctx.stroke(); ctx.setLineDash([]);
+        ctx.font = `${major ? "600 " : ""}${12 * Math.max(S, 0.9)}px sans-serif`;
+        halo(String(y), x, top, major ? "#444" : "#999");
+      }
+      ctx.textAlign = "left"; ctx.textBaseline = "middle";
+      ctx.font = `600 ${13 * Math.max(S, 0.9)}px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif`;
+      Object.values(TYPES).forEach(tp => {
+        ctx.strokeStyle = "rgba(0,0,0,0.08)"; ctx.beginPath(); ctx.moveTo(14, H * tp.lane); ctx.lineTo(W - 14, H * tp.lane); ctx.stroke();
+        halo(tp.name, 14, H * tp.lane - 12, "#666");
+      });
+    }
+
+    // career links
+    links.forEach(l => {
+      if (!visible(l.s) || !visible(l.t)) return;
+      const active = linkActive(l);
+      ctx.globalAlpha = state.selected ? (active ? 1 : 0.08) : (active ? 1 : 0.8);
+      ctx.strokeStyle = "#141414";
+      ctx.lineWidth = (active ? 2.8 : 1.7) * S;
+      ctx.beginPath(); ctx.moveTo(l.s.rx, l.s.ry); ctx.lineTo(l.t.rx, l.t.ry); ctx.stroke();
+    });
+    ctx.globalAlpha = 1;
+
+    // nodes
+    const order = nodes.filter(visible).sort((a, b) => a.grow - b.grow);
+    order.forEach(n => {
+      const r = radius(n);
+      ctx.globalAlpha = focusAlpha(n);
+      ctx.fillStyle = TYPES[n.type].fill;
+      ctx.strokeStyle = "#fff"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(n.rx, n.ry, r, 0, 6.283); ctx.fill(); ctx.stroke();
+      if (n.type === "edu") {
+        ctx.strokeStyle = "rgba(255,255,255,0.55)"; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(n.rx, n.ry, r * 0.55, 0, 6.283); ctx.stroke();
+      }
+      if (n.pinned) {
+        ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(n.rx, n.ry, Math.max(2, r * 0.16), 0, 6.283); ctx.fill();
+      }
+    });
+    ctx.globalAlpha = 1;
+
+    // relation labels on active links
+    const activeLinks = links.filter(l => visible(l.s) && visible(l.t) && linkActive(l) && (state.selected || state.hoverLink === l));
+    activeLinks.forEach(l => drawTag((l.s.rx + l.t.rx) / 2, (l.s.ry + l.t.ry) / 2, l.label, true));
+
+    // node labels
+    order.forEach(n => {
+      const show = state.showAll || (state.selected && neighbors[state.selected.id].has(n.id) && n !== state.hover);
+      if (!show || n === state.hover) return;
+      ctx.globalAlpha = state.selected ? focusAlpha(n) : 1;
+      const r = radius(n);
+      const fs = Math.max(11, 12.5 * S);
+      ctx.font = `600 ${fs}px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif`;
+      ctx.textAlign = "left"; ctx.textBaseline = "middle";
+      let x = n.rx + r + 6; const y = n.ry - fs * 0.45;
+      const tw = ctx.measureText(n.short || n.title).width;
+      if (x + tw > W - 10) { ctx.textAlign = "right"; x = n.rx - r - 6; }
+      halo(n.short || n.title, x, y, "#141414");
+      ctx.font = `${fs - 1.5}px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif`;
+      halo(n.year, x, y + fs * 1.05, "#777");
+    });
+    ctx.globalAlpha = 1;
+  }
+
+  function halo(text, x, y, color) {
+    ctx.lineJoin = "round"; ctx.strokeStyle = "rgba(255,255,255,0.92)"; ctx.lineWidth = 4;
+    ctx.strokeText(text, x, y); ctx.fillStyle = color; ctx.fillText(text, x, y);
+  }
+  function drawTag(x, y, text) {
+    const fs = Math.max(11, 12 * S);
+    ctx.font = `${fs}px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif`;
+    const w = ctx.measureText(text).width + 14, h = fs + 10;
+    ctx.fillStyle = "#141414";
+    roundRect(x - w / 2, y - h / 2, w, h, h / 2); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(text, x, y + 0.5);
+  }
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  }
+
+  // ── card ──
+  const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  let cardKey = null;
+  function updateCard() {
+    const n = state.hover || state.selected;
+    const l = !n ? state.hoverLink : null;
+    const key = n ? "n:" + n.id : l ? "l:" + l.source + l.target : null;
+    if (!key) { card.classList.remove("show"); cardKey = null; return; }
+    if (key !== cardKey) {
+      cardKey = key;
+      if (n) {
+        card.innerHTML =
+          `<span class="type ${n.type}">${TYPES[n.type].name}</span><span class="year">${esc(n.year)}</span>` +
+          `<h2>${esc(n.title)}</h2>` + (n.sub ? `<p class="sub">${esc(n.sub)}</p>` : "") +
+          `<p class="desc">${esc(n.desc)}</p>` + (n.image ? `<img src="${esc(n.image)}" alt="">` : "");
+      } else {
+        card.innerHTML = `<span class="type">關係</span><h2>${esc(l.label)}</h2>` +
+          `<p class="rel"><b>${esc(l.s.short || l.s.title)}</b>（${esc(l.s.year)}）<br>↓<br><b>${esc(l.t.short || l.t.title)}</b>（${esc(l.t.year)}）</p>`;
+      }
+    }
+    // 點選（非滑過）時，提示框固定在右下角，不遮住相關節點
+    if (n && !state.hover && W > 640) {
+      card.style.left = (W - card.offsetWidth - 24) + "px";
+      card.style.top = (H - card.offsetHeight - 20) + "px";
+      card.classList.add("show"); return;
+    }
+    let ax, ay, off;
+    if (n) { ax = n.rx; ay = n.ry; off = radius(n) + 14; }
+    else { ax = (l.s.rx + l.t.rx) / 2; ay = (l.s.ry + l.t.ry) / 2; off = 14; }
+    const cw = card.offsetWidth, ch = card.offsetHeight;
+    let x = ax + off, y = ay - ch / 2;
+    if (x + cw > W - 12) x = ax - off - cw;
+    if (x < 12) x = Math.max(12, Math.min(W - cw - 12, ax - cw / 2));
+    y = Math.max(12, Math.min(H - ch - 12, y));
+    card.style.left = x + "px"; card.style.top = y + "px";
+    card.classList.add("show");
+  }
+
+  // ── pointer ──
+  function hitNode(x, y) {
+    let best = null, bestD = Infinity;
+    nodes.forEach(n => {
+      if (!visible(n)) return;
+      const d = Math.hypot(n.rx - x, n.ry - y);
+      if (d < radius(n) + 8 && d < bestD) { best = n; bestD = d; }
+    });
+    return best;
+  }
+  function hitLink(x, y) {
+    let best = null, bestD = 7;
+    links.forEach(l => {
+      if (!visible(l.s) || !visible(l.t)) return;
+      const ax = l.s.rx, ay = l.s.ry, bx = l.t.rx, by = l.t.ry;
+      const dx = bx - ax, dy = by - ay, len2 = dx * dx + dy * dy || 1;
+      const u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / len2));
+      const d = Math.hypot(ax + u * dx - x, ay + u * dy - y);
+      if (d < bestD) { best = l; bestD = d; }
+    });
+    return best;
+  }
+  const pos = e => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+
+  canvas.addEventListener("pointerdown", e => {
+    const [x, y] = pos(e);
+    const n = hitNode(x, y);
+    state.drag = { node: n, sx: x, sy: y, ox: n ? n.x - x : 0, oy: n ? n.y - y : 0, moved: false };
+    canvas.setPointerCapture(e.pointerId);
+    if (n) canvas.className = "grabbing";
+  });
+  canvas.addEventListener("pointermove", e => {
+    const [x, y] = pos(e);
+    const d = state.drag;
+    if (d) {
+      if (Math.hypot(x - d.sx, y - d.sy) > 4) d.moved = true;
+      if (d.node && d.moved) { d.node.x = x + d.ox; d.node.y = y + d.oy; state.hover = d.node; }
+      return;
+    }
+    if (e.pointerType === "touch") return;
+    state.hover = hitNode(x, y);
+    state.hoverLink = state.hover ? null : hitLink(x, y);
+    canvas.className = state.hover ? "grab" : "";
+    canvas.style.cursor = state.hoverLink ? "help" : "";
+  });
+  function endDrag(e) {
+    const d = state.drag; if (!d) return;
+    state.drag = null;
+    if (d.node && d.moved) { d.node.pinned = true; }
+    else if (!d.moved) {
+      const [x, y] = pos(e);
+      const n = d.node || null;
+      state.selected = (n && state.selected !== n) ? n : null;
+      if (!n && e.pointerType === "touch") { state.hoverLink = hitLink(x, y); }
+    }
+    if (e.pointerType === "touch") state.hover = null;
+    canvas.className = state.hover ? "grab" : "";
+  }
+  canvas.addEventListener("pointerup", endDrag);
+  canvas.addEventListener("pointercancel", endDrag);
+  canvas.addEventListener("pointerleave", () => { if (!state.drag) { state.hover = null; state.hoverLink = null; } });
+  window.addEventListener("keydown", e => { if (e.key === "Escape") state.selected = null; });
+
+  // ── controls ──
+  const btnAll = document.getElementById("btnAll"), btnTime = document.getElementById("btnTime");
+  btnAll.onclick = () => { state.showAll = !state.showAll; btnAll.setAttribute("aria-pressed", state.showAll); };
+  btnTime.onclick = () => {
+    state.timeline = !state.timeline; btnTime.setAttribute("aria-pressed", state.timeline);
+    nodes.forEach(n => n.pinned = false);
+  };
+  document.getElementById("btnReset").onclick = () => {
+    state.selected = null; state.timeline = false; btnTime.setAttribute("aria-pressed", false); placeNodes();
+  };
+
+  const legend = document.getElementById("legend");
+  Object.entries(TYPES).forEach(([key, tp]) => {
+    const b = document.createElement("button");
+    b.setAttribute("aria-pressed", "true");
+    b.title = "點擊顯示或隱藏" + tp.name + "節點";
+    const size = Math.round(tp.r * 0.75) + 4;
+    b.innerHTML = `<span class="dot" style="width:${size}px;height:${size}px;background:${tp.fill}"></span>${tp.name}`;
+    b.onclick = () => {
+      if (state.hidden.has(key)) state.hidden.delete(key); else state.hidden.add(key);
+      b.setAttribute("aria-pressed", !state.hidden.has(key));
+      if (state.selected && state.hidden.has(state.selected.type)) state.selected = null;
+    };
+    legend.appendChild(b);
+  });
+  const hint = document.createElement("span");
+  hint.className = "hint"; hint.textContent = "滑過看內容・點選看關聯・拖曳移動節點";
+  legend.appendChild(hint);
+
+  // ── run ──
+  resize(); placeNodes();
+  for (let i = 0; i < 260; i++) step(i * 16);
+  window.addEventListener("resize", resize);
+  function frame(t) { step(t); draw(); updateCard(); requestAnimationFrame(frame); }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
